@@ -29,3 +29,12 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Downloaded and generated research data
+data/raw/
+data/processed/
+data/temp/
+data/registry.db
+
+# PDF files
+data/**/*.pdf

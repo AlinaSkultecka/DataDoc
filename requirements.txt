@@ -13,3 +13,5 @@ pinecone
 google-search-results
 matplotlib
 jupyter
+sqlalchemy
+pyodbc

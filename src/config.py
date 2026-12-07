@@ -24,3 +24,9 @@ def get_required_env(name: str) -> str:
 OPENAI_API_KEY = get_required_env("OPENAI_API_KEY")
 PINECONE_API_KEY = get_required_env("PINECONE_API_KEY")
 SERPAPI_KEY = get_required_env("SERPAPI_KEY")
+
+
+# SQL Server configuration
+SQL_SERVER = get_required_env("SQL_SERVER")
+SQL_DATABASE = get_required_env("SQL_DATABASE")
+SQL_DRIVER = get_required_env("SQL_DRIVER")

@@ -25,10 +25,10 @@ SESSION.headers.update({
 
 def pmc_esearch(
     query: str,
-    retmax: int = 300,
+    retmax: int = 100,
     sort: str = "relevance",
-    mindate: str = "2015",
-    maxdate: str = "2025"
+    mindate: str = "2010",
+    maxdate: str = "2027"
 ) -> list[str]:
     """Search PubMed Central and return a list of article IDs."""
 
