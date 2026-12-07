@@ -5,7 +5,10 @@ from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from src.research import SESSION
+from src.registry import (
+    register_article,
+    update_article_status,
+)
 
 # Configuration
 PMC_S3_URL = "https://pmc-oa-opendata.s3.amazonaws.com"
@@ -265,32 +268,85 @@ def normalize_metadata(
 def ingest_article(
     pmcid: str,
     chunk_size: int = 1000,
-    chunk_overlap: int = 200
+    chunk_overlap: int = 200,
 ) -> list[Document]:
-    """Download and prepare a PMC article for vector indexing."""
+    """Download, process and register a PMC article."""
 
-    # Download the PDF or reuse an existing file
-    file_path = download_pdf(pmcid)
+    pmcid = pmcid.strip().upper()
 
-    # Handle articles without an available PDF
-    if file_path is None:
+    # Register the article in SQL Server
+    article = register_article(pmcid)
+
+    # Skip articles that have already been indexed
+    if article.status == "indexed":
         return []
 
-    # Extract readable text from the PDF
-    pages = extract_pdf_text(file_path)
+    try:
+        # Download or reuse an existing PDF
+        file_path = download_pdf(pmcid)
 
-    # Handle PDFs without readable text
-    if not pages:
-        return []
+        if file_path is None:
+            update_article_status(
+                pmcid,
+                "failed",
+                error_message="PDF is not available",
+            )
+            return []
 
-    # Split pages into smaller chunks
-    chunks = chunk_documents(
-        pages,
-        chunk_size=chunk_size,
-        chunk_overlap=chunk_overlap
-    )
+        # Store a relative path for portability
+        relative_path = file_path.relative_to(BASE_DIR).as_posix()
 
-    # Normalize document metadata
-    documents = normalize_metadata(chunks)
+        update_article_status(
+            pmcid,
+            "downloaded",
+            pdf_path=relative_path,
+            chunk_count=0,
+        )
 
-    return documents
+        # Extract text from the PDF
+        pages = extract_pdf_text(file_path)
+
+        if not pages:
+            update_article_status(
+                pmcid,
+                "failed",
+                error_message="No text extracted from PDF",
+            )
+            return []
+
+        # Split text into smaller chunks
+        chunks = chunk_documents(
+            pages,
+            chunk_size=chunk_size,
+            chunk_overlap=chunk_overlap,
+        )
+
+        # Prepare metadata for Pinecone
+        documents = normalize_metadata(chunks)
+
+        if not documents:
+            update_article_status(
+                pmcid,
+                "failed",
+                error_message="No document chunks generated",
+            )
+            return []
+
+        # Record successful processing
+        update_article_status(
+            pmcid,
+            "processed",
+            chunk_count=len(documents),
+        )
+
+        return documents
+
+    except Exception as error:
+        # Record unexpected processing errors
+        update_article_status(
+            pmcid,
+            "failed",
+            error_message=str(error),
+        )
+
+        raise

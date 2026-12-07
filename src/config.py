@@ -30,3 +30,13 @@ SERPAPI_KEY = get_required_env("SERPAPI_KEY")
 SQL_SERVER = get_required_env("SQL_SERVER")
 SQL_DATABASE = get_required_env("SQL_DATABASE")
 SQL_DRIVER = get_required_env("SQL_DRIVER")
+
+# PDF storage settings
+PDF_RETENTION_DAYS = int(
+    os.getenv("PDF_RETENTION_DAYS", "30")
+)
+
+if PDF_RETENTION_DAYS < 1:
+    raise ValueError(
+        "PDF retention days must be positive"
+    )

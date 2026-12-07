@@ -1,5 +1,6 @@
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
+from sqlalchemy.orm import sessionmaker
 
 from src.config import SQL_SERVER, SQL_DATABASE, SQL_DRIVER
 
@@ -28,6 +29,13 @@ engine = create_engine(
     pool_pre_ping=True,
 )
 
+# Factory for creating database sessions
+SessionLocal = sessionmaker(
+    bind=engine,
+    autoflush=False,
+    expire_on_commit=False,
+)
+
 
 def test_connection() -> str:
     """Test the database connection and return the database name."""
@@ -35,3 +43,11 @@ def test_connection() -> str:
     with engine.connect() as connection:
         result = connection.execute(text("SELECT DB_NAME()"))
         return result.scalar_one()
+
+
+def initialize_database() -> None:
+    """Create all database tables defined in our models."""
+
+    from src.models import Base
+
+    Base.metadata.create_all(bind=engine)
