@@ -51,3 +51,4 @@ def initialize_database() -> None:
     from src.models import Base
 
     Base.metadata.create_all(bind=engine)
+

@@ -5,6 +5,12 @@ from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
+from src.research import SESSION
+from src.registry import register_article, update_article_status
+
+
+
+
 from src.registry import (
     register_article,
     update_article_status,
