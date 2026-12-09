@@ -1,0 +1,116 @@
+[
+  {
+    "id": "Q001",
+    "category": "specific",
+    "question": "What percentage of vulnerable Romanian participants had advanced liver fibrosis and cirrhosis?",
+    "expected_pmcids": ["PMC12475056"],
+    "expected_answer": "9.9% had advanced fibrosis and 16.1% had cirrhosis."
+  },
+  {
+    "id": "Q002",
+    "category": "specific",
+    "question": "Which MBOAT7 genotype was significantly associated with liver fibrosis in Brazilian MASLD patients?",
+    "expected_pmcids": ["PMC12250329"],
+    "expected_answer": "The MBOAT7 TT genotype, with an odds ratio of 5.01."
+  },
+  {
+    "id": "Q003",
+    "category": "specific",
+    "question": "What was the prevalence of liver fibrosis or cirrhosis among patients screened in Kumasi, Ghana?",
+    "expected_pmcids": ["PMC12905631"],
+    "expected_answer": "24.5%, corresponding to 113 of 461 participants."
+  },
+  {
+    "id": "Q004",
+    "category": "specific",
+    "question": "How many MASLD patients were included in the American and Chinese sarcopenia study cohorts?",
+    "expected_pmcids": ["PMC11730808"],
+    "expected_answer": "821 patients in the US cohort and 3405 patients in the Chinese cohort."
+  },
+  {
+    "id": "Q005",
+    "category": "specific",
+    "question": "What was the AUC of serum asprosin for distinguishing non-cirrhotic chronic liver disease from cirrhosis?",
+    "expected_pmcids": ["PMC12740904"],
+    "expected_answer": "The AUC was 0.627, indicating limited but statistically significant discriminative ability."
+  },
+  {
+    "id": "Q006",
+    "category": "general",
+    "question": "How common was metabolic syndrome among the vulnerable Romanian population screened for liver disease?",
+    "expected_pmcids": ["PMC12475056"],
+    "expected_answer": "Metabolic syndrome was identified in 37.3% of participants."
+  },
+  {
+    "id": "Q007",
+    "category": "general",
+    "question": "Which genetic variants may increase or reduce the risk of liver fibrosis in MASLD?",
+    "expected_pmcids": ["PMC12250329"],
+    "expected_answer": "MBOAT7 TT was associated with fibrosis. PNPLA3 GG was more frequent among patients than controls, while MTARC1 AA showed a protective association."
+  },
+  {
+    "id": "Q008",
+    "category": "general",
+    "question": "What were the main underlying causes of chronic liver disease in the Ghanaian study?",
+    "expected_pmcids": ["PMC12905631"],
+    "expected_answer": "Hepatitis B, alcohol abuse, MASLD, and combined hepatitis B and alcohol abuse."
+  },
+  {
+    "id": "Q009",
+    "category": "general",
+    "question": "How does reduced skeletal muscle mass relate to the severity of liver fibrosis in MASLD patients?",
+    "expected_pmcids": ["PMC11730808"],
+    "expected_answer": "Sarcopenia was associated with increased fibrosis risk, while higher ASMI was associated with lower fibrosis severity."
+  },
+  {
+    "id": "Q010",
+    "category": "general",
+    "question": "How are serum asprosin levels associated with liver cirrhosis and fibrosis markers?",
+    "expected_pmcids": ["PMC12740904"],
+    "expected_answer": "Lower asprosin levels were associated with cirrhosis and negatively correlated with FIB-4 and liver stiffness measurements."
+  },
+  {
+    "id": "Q011",
+    "category": "cross_article",
+    "question": "What non-invasive technique was used to assess liver fibrosis in the Romanian and Ghanaian screening studies?",
+    "expected_pmcids": [
+      "PMC12475056",
+      "PMC12905631"
+    ],
+    "expected_answer": "Both studies used transient elastography."
+  },
+  {
+    "id": "Q012",
+    "category": "cross_article",
+    "question": "What genetic and muscle-related factors have been associated with liver fibrosis in MASLD patients?",
+    "expected_pmcids": [
+      "PMC12250329",
+      "PMC11730808"
+    ],
+    "expected_answer": "Genetic associations included MBOAT7 and MTARC1 variants, while sarcopenia was independently associated with increased fibrosis risk."
+  },
+  {
+    "id": "Q013",
+    "category": "cross_article",
+    "question": "How are skeletal muscle mass and serum asprosin related to liver fibrosis severity?",
+    "expected_pmcids": [
+      "PMC11730808",
+      "PMC12740904"
+    ],
+    "expected_answer": "Higher ASMI was associated with lower fibrosis severity, while lower serum asprosin was associated with cirrhosis and higher fibrosis marker values."
+  },
+  {
+    "id": "Q014",
+    "category": "unanswerable",
+    "question": "What is the exact five-year survival benefit of administering recombinant asprosin to patients with liver cirrhosis?",
+    "expected_pmcids": [],
+    "expected_answer": null
+  },
+  {
+    "id": "Q015",
+    "category": "unanswerable",
+    "question": "What is the optimal chemotherapy dosage for treating pediatric acute lymphoblastic leukemia?",
+    "expected_pmcids": [],
+    "expected_answer": null
+  }
+]

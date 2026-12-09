@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from sqlalchemy import (
     String,
     Unicode,
@@ -8,7 +10,6 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.mssql import DATETIME2
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-from datetime import datetime
 
 
 class Base(DeclarativeBase):
@@ -64,6 +65,12 @@ class Article(Base):
         Integer,
         nullable=False,
         server_default="0",
+    )
+
+    # Pinecone namespace containing the indexed article.
+    indexed_namespace: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
     )
 
     created_at: Mapped[datetime] = mapped_column(

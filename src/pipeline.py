@@ -1,12 +1,14 @@
 import logging
 
+from src.config import PINECONE_NAMESPACE
 from src.ingestion import ingest_article
 from src.embeddings import embed_documents
 from src.vector_store import upsert_documents
 from src.registry import (
     get_article,
     update_article_status,
-    register_article
+    register_article,
+    is_article_indexed,
 )
 from src.research import pmc_esearch
 
@@ -19,18 +21,20 @@ def index_article(pmcid: str) -> dict:
 
     pmcid = pmcid.strip().upper()
 
-    article = get_article(pmcid)
+    # Skip articles indexed in the active namespace.
+    if is_article_indexed(pmcid, PINECONE_NAMESPACE):
 
-    # Avoid processing an already indexed article.
-    if article is not None and article.status == "indexed":
+        article = get_article(pmcid)
+
         return {
             "pmcid": pmcid,
             "status": "skipped",
             "chunk_count": article.chunk_count,
+            "namespace": PINECONE_NAMESPACE,
         }
 
     try:
-        # Step 1: Prepare document chunks.
+        # Step 1: Prepare preprocessed document chunks.
         documents = ingest_article(pmcid)
 
         if not documents:
@@ -38,13 +42,18 @@ def index_article(pmcid: str) -> dict:
                 "pmcid": pmcid,
                 "status": "failed",
                 "chunk_count": 0,
+                "namespace": PINECONE_NAMESPACE,
             }
 
         # Step 2: Generate embeddings.
         vectors = embed_documents(documents)
 
-        # Step 3: Store vectors in Pinecone.
-        count = upsert_documents(documents, vectors)
+        # Step 3: Store vectors in the active namespace.
+        count = upsert_documents(
+            documents=documents,
+            vectors=vectors,
+            namespace=PINECONE_NAMESPACE,
+        )
 
         if count != len(documents):
             raise RuntimeError("Incomplete article indexing")
@@ -54,18 +63,21 @@ def index_article(pmcid: str) -> dict:
             pmcid,
             status="indexed",
             chunk_count=count,
+            namespace=PINECONE_NAMESPACE,
         )
 
         logger.info(
-            "Indexed article %s with %s chunks",
+            "Indexed article %s with %s chunks in %s",
             pmcid,
             count,
+            PINECONE_NAMESPACE,
         )
 
         return {
             "pmcid": pmcid,
             "status": "indexed",
             "chunk_count": count,
+            "namespace": PINECONE_NAMESPACE,
         }
 
     except Exception as error:
@@ -84,6 +96,7 @@ def index_article(pmcid: str) -> dict:
 
         raise
 
+
 def index_articles(
     pmcids: list[str],
 ) -> dict:
@@ -95,6 +108,7 @@ def index_articles(
         "skipped": 0,
         "failed": 0,
         "chunks_indexed": 0,
+        "namespace": PINECONE_NAMESPACE,
         "articles": [],
     }
 
@@ -120,6 +134,7 @@ def index_articles(
                 "pmcid": pmcid,
                 "status": "failed",
                 "error": str(error),
+                "namespace": PINECONE_NAMESPACE,
             })
 
             logger.exception(
@@ -128,6 +143,7 @@ def index_articles(
             )
 
     return results
+
 
 def index_research_topic(
     query: str,

@@ -5,15 +5,13 @@ from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
+from src.config import PINECONE_NAMESPACE
 from src.research import SESSION
-from src.registry import register_article, update_article_status
-
-
-
-
+from src.preprocessing import remove_references
 from src.registry import (
     register_article,
     update_article_status,
+    is_article_indexed,
 )
 
 # Configuration
@@ -276,19 +274,19 @@ def ingest_article(
     chunk_size: int = 1000,
     chunk_overlap: int = 200,
 ) -> list[Document]:
-    """Download, process and register a PMC article."""
+    """Download, preprocess and register a PMC article."""
 
     pmcid = pmcid.strip().upper()
 
-    # Register the article in SQL Server
-    article = register_article(pmcid)
+    # Register the article in SQL Server.
+    register_article(pmcid)
 
-    # Skip articles that have already been indexed
-    if article.status == "indexed":
+    # Skip articles indexed in the active namespace.
+    if is_article_indexed(pmcid, PINECONE_NAMESPACE):
         return []
 
     try:
-        # Download or reuse an existing PDF
+        # Download or reuse an existing PDF.
         file_path = download_pdf(pmcid)
 
         if file_path is None:
@@ -299,7 +297,7 @@ def ingest_article(
             )
             return []
 
-        # Store a relative path for portability
+        # Store a relative path for portability.
         relative_path = file_path.relative_to(BASE_DIR).as_posix()
 
         update_article_status(
@@ -309,7 +307,7 @@ def ingest_article(
             chunk_count=0,
         )
 
-        # Extract text from the PDF
+        # Extract text from the PDF.
         pages = extract_pdf_text(file_path)
 
         if not pages:
@@ -320,14 +318,25 @@ def ingest_article(
             )
             return []
 
-        # Split text into smaller chunks
+        # Remove bibliography before chunking.
+        cleaned_pages = remove_references(pages)
+
+        if not cleaned_pages:
+            update_article_status(
+                pmcid,
+                "failed",
+                error_message="No text after preprocessing",
+            )
+            return []
+
+        # Split cleaned text into smaller chunks.
         chunks = chunk_documents(
-            pages,
+            cleaned_pages,
             chunk_size=chunk_size,
             chunk_overlap=chunk_overlap,
         )
 
-        # Prepare metadata for Pinecone
+        # Prepare metadata for Pinecone.
         documents = normalize_metadata(chunks)
 
         if not documents:
@@ -338,7 +347,7 @@ def ingest_article(
             )
             return []
 
-        # Record successful processing
+        # Record successful processing.
         update_article_status(
             pmcid,
             "processed",
@@ -348,7 +357,7 @@ def ingest_article(
         return documents
 
     except Exception as error:
-        # Record unexpected processing errors
+
         update_article_status(
             pmcid,
             "failed",

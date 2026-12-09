@@ -1,0 +1,684 @@
+{
+    "strategy": "baseline",
+    "source_report": "Pasted text.txt",
+    "source_evaluated_at": "2026-12-09T09:37:25.793670+00:00",
+    "evaluated_at": "2026-12-09T10:03:53.961150+00:00",
+    "labeling_method": "LLM-assisted; partial answer evidence accepted; human verification pending",
+    "labels": [
+        {
+            "question_id": "Q001",
+            "category": "specific",
+            "rank": 1,
+            "chunk_id": "PMC12475056_52",
+            "pmcid": "PMC12475056",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q001",
+            "category": "specific",
+            "rank": 2,
+            "chunk_id": "PMC12475056_51",
+            "pmcid": "PMC12475056",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q001",
+            "category": "specific",
+            "rank": 3,
+            "chunk_id": "PMC12475056_1",
+            "pmcid": "PMC12475056",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q001",
+            "category": "specific",
+            "rank": 4,
+            "chunk_id": "PMC12475056_2",
+            "pmcid": "PMC12475056",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q001",
+            "category": "specific",
+            "rank": 5,
+            "chunk_id": "PMC12475056_7",
+            "pmcid": "PMC12475056",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q002",
+            "category": "specific",
+            "rank": 1,
+            "chunk_id": "PMC12250329_3",
+            "pmcid": "PMC12250329",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q002",
+            "category": "specific",
+            "rank": 2,
+            "chunk_id": "PMC12250329_22",
+            "pmcid": "PMC12250329",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q002",
+            "category": "specific",
+            "rank": 3,
+            "chunk_id": "PMC12250329_7",
+            "pmcid": "PMC12250329",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q002",
+            "category": "specific",
+            "rank": 4,
+            "chunk_id": "PMC12250329_4",
+            "pmcid": "PMC12250329",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q002",
+            "category": "specific",
+            "rank": 5,
+            "chunk_id": "PMC12250329_30",
+            "pmcid": "PMC12250329",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q003",
+            "category": "specific",
+            "rank": 1,
+            "chunk_id": "PMC12905631_3",
+            "pmcid": "PMC12905631",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q003",
+            "category": "specific",
+            "rank": 2,
+            "chunk_id": "PMC12905631_2",
+            "pmcid": "PMC12905631",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q003",
+            "category": "specific",
+            "rank": 3,
+            "chunk_id": "PMC12905631_21",
+            "pmcid": "PMC12905631",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q003",
+            "category": "specific",
+            "rank": 4,
+            "chunk_id": "PMC12905631_20",
+            "pmcid": "PMC12905631",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q003",
+            "category": "specific",
+            "rank": 5,
+            "chunk_id": "PMC12475056_42",
+            "pmcid": "PMC12475056",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q004",
+            "category": "specific",
+            "rank": 1,
+            "chunk_id": "PMC11730808_25",
+            "pmcid": "PMC11730808",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q004",
+            "category": "specific",
+            "rank": 2,
+            "chunk_id": "PMC11730808_29",
+            "pmcid": "PMC11730808",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q004",
+            "category": "specific",
+            "rank": 3,
+            "chunk_id": "PMC11730808_24",
+            "pmcid": "PMC11730808",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q004",
+            "category": "specific",
+            "rank": 4,
+            "chunk_id": "PMC11730808_41",
+            "pmcid": "PMC11730808",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q004",
+            "category": "specific",
+            "rank": 5,
+            "chunk_id": "PMC11730808_27",
+            "pmcid": "PMC11730808",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q005",
+            "category": "specific",
+            "rank": 1,
+            "chunk_id": "PMC12740904_37",
+            "pmcid": "PMC12740904",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q005",
+            "category": "specific",
+            "rank": 2,
+            "chunk_id": "PMC12740904_22",
+            "pmcid": "PMC12740904",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q005",
+            "category": "specific",
+            "rank": 3,
+            "chunk_id": "PMC12740904_2",
+            "pmcid": "PMC12740904",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q005",
+            "category": "specific",
+            "rank": 4,
+            "chunk_id": "PMC12740904_38",
+            "pmcid": "PMC12740904",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q005",
+            "category": "specific",
+            "rank": 5,
+            "chunk_id": "PMC12740904_39",
+            "pmcid": "PMC12740904",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q006",
+            "category": "general",
+            "rank": 1,
+            "chunk_id": "PMC12475056_1",
+            "pmcid": "PMC12475056",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q006",
+            "category": "general",
+            "rank": 2,
+            "chunk_id": "PMC12475056_2",
+            "pmcid": "PMC12475056",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q006",
+            "category": "general",
+            "rank": 3,
+            "chunk_id": "PMC12475056_0",
+            "pmcid": "PMC12475056",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q006",
+            "category": "general",
+            "rank": 4,
+            "chunk_id": "PMC12475056_44",
+            "pmcid": "PMC12475056",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q006",
+            "category": "general",
+            "rank": 5,
+            "chunk_id": "PMC12475056_10",
+            "pmcid": "PMC12475056",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q007",
+            "category": "general",
+            "rank": 1,
+            "chunk_id": "PMC12250329_30",
+            "pmcid": "PMC12250329",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q007",
+            "category": "general",
+            "rank": 2,
+            "chunk_id": "PMC12250329_7",
+            "pmcid": "PMC12250329",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q007",
+            "category": "general",
+            "rank": 3,
+            "chunk_id": "PMC12250329_45",
+            "pmcid": "PMC12250329",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q007",
+            "category": "general",
+            "rank": 4,
+            "chunk_id": "PMC12250329_6",
+            "pmcid": "PMC12250329",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q007",
+            "category": "general",
+            "rank": 5,
+            "chunk_id": "PMC12250329_23",
+            "pmcid": "PMC12250329",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q008",
+            "category": "general",
+            "rank": 1,
+            "chunk_id": "PMC12905631_21",
+            "pmcid": "PMC12905631",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q008",
+            "category": "general",
+            "rank": 2,
+            "chunk_id": "PMC12905631_3",
+            "pmcid": "PMC12905631",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q008",
+            "category": "general",
+            "rank": 3,
+            "chunk_id": "PMC12905631_2",
+            "pmcid": "PMC12905631",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q008",
+            "category": "general",
+            "rank": 4,
+            "chunk_id": "PMC12905631_43",
+            "pmcid": "PMC12905631",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q008",
+            "category": "general",
+            "rank": 5,
+            "chunk_id": "PMC12905631_76",
+            "pmcid": "PMC12905631",
+            "relevant": false,
+            "bibliography": true
+        },
+        {
+            "question_id": "Q009",
+            "category": "general",
+            "rank": 1,
+            "chunk_id": "PMC11730808_6",
+            "pmcid": "PMC11730808",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q009",
+            "category": "general",
+            "rank": 2,
+            "chunk_id": "PMC11730808_3",
+            "pmcid": "PMC11730808",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q009",
+            "category": "general",
+            "rank": 3,
+            "chunk_id": "PMC11730808_4",
+            "pmcid": "PMC11730808",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q009",
+            "category": "general",
+            "rank": 4,
+            "chunk_id": "PMC11730808_71",
+            "pmcid": "PMC11730808",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q009",
+            "category": "general",
+            "rank": 5,
+            "chunk_id": "PMC11730808_34",
+            "pmcid": "PMC11730808",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q010",
+            "category": "general",
+            "rank": 1,
+            "chunk_id": "PMC12740904_55",
+            "pmcid": "PMC12740904",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q010",
+            "category": "general",
+            "rank": 2,
+            "chunk_id": "PMC12740904_2",
+            "pmcid": "PMC12740904",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q010",
+            "category": "general",
+            "rank": 3,
+            "chunk_id": "PMC12740904_38",
+            "pmcid": "PMC12740904",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q010",
+            "category": "general",
+            "rank": 4,
+            "chunk_id": "PMC12740904_47",
+            "pmcid": "PMC12740904",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q010",
+            "category": "general",
+            "rank": 5,
+            "chunk_id": "PMC12740904_41",
+            "pmcid": "PMC12740904",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q011",
+            "category": "cross_article",
+            "rank": 1,
+            "chunk_id": "PMC12905631_79",
+            "pmcid": "PMC12905631",
+            "relevant": false,
+            "bibliography": true
+        },
+        {
+            "question_id": "Q011",
+            "category": "cross_article",
+            "rank": 2,
+            "chunk_id": "PMC12475056_0",
+            "pmcid": "PMC12475056",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q011",
+            "category": "cross_article",
+            "rank": 3,
+            "chunk_id": "PMC12475056_8",
+            "pmcid": "PMC12475056",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q011",
+            "category": "cross_article",
+            "rank": 4,
+            "chunk_id": "PMC12475056_7",
+            "pmcid": "PMC12475056",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q011",
+            "category": "cross_article",
+            "rank": 5,
+            "chunk_id": "PMC12475056_16",
+            "pmcid": "PMC12475056",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q012",
+            "category": "cross_article",
+            "rank": 1,
+            "chunk_id": "PMC12250329_10",
+            "pmcid": "PMC12250329",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q012",
+            "category": "cross_article",
+            "rank": 2,
+            "chunk_id": "PMC11730808_6",
+            "pmcid": "PMC11730808",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q012",
+            "category": "cross_article",
+            "rank": 3,
+            "chunk_id": "PMC12250329_23",
+            "pmcid": "PMC12250329",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q012",
+            "category": "cross_article",
+            "rank": 4,
+            "chunk_id": "PMC12250329_30",
+            "pmcid": "PMC12250329",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q012",
+            "category": "cross_article",
+            "rank": 5,
+            "chunk_id": "PMC12250329_45",
+            "pmcid": "PMC12250329",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q013",
+            "category": "cross_article",
+            "rank": 1,
+            "chunk_id": "PMC12740904_47",
+            "pmcid": "PMC12740904",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q013",
+            "category": "cross_article",
+            "rank": 2,
+            "chunk_id": "PMC12740904_2",
+            "pmcid": "PMC12740904",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q013",
+            "category": "cross_article",
+            "rank": 3,
+            "chunk_id": "PMC12740904_38",
+            "pmcid": "PMC12740904",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q013",
+            "category": "cross_article",
+            "rank": 4,
+            "chunk_id": "PMC12740904_41",
+            "pmcid": "PMC12740904",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q013",
+            "category": "cross_article",
+            "rank": 5,
+            "chunk_id": "PMC12740904_55",
+            "pmcid": "PMC12740904",
+            "relevant": true,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q014",
+            "category": "unanswerable",
+            "rank": 1,
+            "chunk_id": "PMC12740904_2",
+            "pmcid": "PMC12740904",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q014",
+            "category": "unanswerable",
+            "rank": 2,
+            "chunk_id": "PMC12740904_52",
+            "pmcid": "PMC12740904",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q014",
+            "category": "unanswerable",
+            "rank": 3,
+            "chunk_id": "PMC12740904_38",
+            "pmcid": "PMC12740904",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q014",
+            "category": "unanswerable",
+            "rank": 4,
+            "chunk_id": "PMC12740904_54",
+            "pmcid": "PMC12740904",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q014",
+            "category": "unanswerable",
+            "rank": 5,
+            "chunk_id": "PMC12740904_37",
+            "pmcid": "PMC12740904",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q015",
+            "category": "unanswerable",
+            "rank": 1,
+            "chunk_id": "PMC12905631_13",
+            "pmcid": "PMC12905631",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q015",
+            "category": "unanswerable",
+            "rank": 2,
+            "chunk_id": "PMC12905631_55",
+            "pmcid": "PMC12905631",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q015",
+            "category": "unanswerable",
+            "rank": 3,
+            "chunk_id": "PMC12905631_56",
+            "pmcid": "PMC12905631",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q015",
+            "category": "unanswerable",
+            "rank": 4,
+            "chunk_id": "PMC12905631_23",
+            "pmcid": "PMC12905631",
+            "relevant": false,
+            "bibliography": false
+        },
+        {
+            "question_id": "Q015",
+            "category": "unanswerable",
+            "rank": 5,
+            "chunk_id": "PMC12905631_54",
+            "pmcid": "PMC12905631",
+            "relevant": false,
+            "bibliography": false
+        }
+    ]
+}

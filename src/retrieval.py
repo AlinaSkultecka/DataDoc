@@ -1,12 +1,14 @@
 from src.embeddings import embed_query
 from src.vector_store import get_index
 from src.config import PINECONE_NAMESPACE
+from src.ranking import diversify_results
 
 
 def semantic_search(
     query: str,
     top_k: int = 5,
     pmcid: str | None = None,
+    namespace: str = PINECONE_NAMESPACE,
 ) -> list[dict]:
     """Retrieve relevant research chunks, optionally filtered by PMCID."""
 
@@ -39,7 +41,7 @@ def semantic_search(
     response = index.query(
         vector=query_vector,
         top_k=top_k,
-        namespace=PINECONE_NAMESPACE,
+        namespace=namespace,
         filter=metadata_filter,
         include_metadata=True,
         include_values=False,
@@ -62,3 +64,43 @@ def semantic_search(
         })
 
     return results
+
+def diversified_search(
+    query: str,
+    top_k: int = 5,
+    candidate_k: int = 20,
+    max_per_article: int = 3,
+    pmcid: str | None = None,
+    namespace: str = PINECONE_NAMESPACE,
+) -> list[dict]:
+
+    if top_k <= 0:
+        raise ValueError("top_k must be positive")
+
+    if candidate_k < top_k:
+        raise ValueError("candidate_k must be at least top_k")
+
+    if max_per_article <= 0:
+        raise ValueError("max_per_article must be positive")
+
+    # Search within a specific article.
+    if pmcid is not None:
+        return semantic_search(
+            query=query,
+            top_k=top_k,
+            pmcid=pmcid,
+            namespace=namespace,
+        )
+
+    # Retrieve candidates from the selected namespace.
+    candidates = semantic_search(
+        query=query,
+        top_k=candidate_k,
+        namespace=namespace,
+    )
+
+    return diversify_results(
+        candidates,
+        top_k=top_k,
+        max_per_article=max_per_article,
+    )

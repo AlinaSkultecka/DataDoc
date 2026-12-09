@@ -45,23 +45,26 @@ def get_index_stats():
     return index.describe_index_stats()
 
 
-def get_namespace_count() -> int:
-    """Return the number of vectors in our namespace."""
+def get_namespace_count(
+    namespace: str = PINECONE_NAMESPACE,
+) -> int:
+    """Return the number of vectors in the selected namespace."""
 
     stats = get_index_stats()
 
-    namespace = stats.namespaces.get(PINECONE_NAMESPACE)
+    namespace_stats = stats.namespaces.get(namespace)
 
-    if namespace is None:
+    if namespace_stats is None:
         return 0
 
-    return namespace.vector_count
+    return namespace_stats.vector_count
 
 
 def upsert_documents(
     documents: list[Document],
     vectors: list[list[float]],
     batch_size: int = 100,
+    namespace: str = PINECONE_NAMESPACE,
 ) -> int:
     """Store document embeddings and metadata in Pinecone."""
 
@@ -108,7 +111,7 @@ def upsert_documents(
 
         response = index.upsert(
             vectors=batch,
-            namespace=PINECONE_NAMESPACE,
+            namespace=namespace,
         )
 
         if response.upserted_count != len(batch):

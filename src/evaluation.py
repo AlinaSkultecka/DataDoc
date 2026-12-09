@@ -33,3 +33,19 @@ def reciprocal_rank(
             return 1.0 / rank
 
     return 0.0
+
+def article_coverage(
+    retrieved_pmcids: list[str],
+    expected_pmcids: list[str],
+) -> float:
+    """Calculate the proportion of expected articles retrieved."""
+
+    if not expected_pmcids:
+        return 0.0
+
+    retrieved = set(retrieved_pmcids)
+    expected = set(expected_pmcids)
+
+    matched = retrieved.intersection(expected)
+
+    return len(matched) / len(expected)

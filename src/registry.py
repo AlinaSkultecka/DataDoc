@@ -1,7 +1,20 @@
+from datetime import datetime, timedelta, timezone
+
+from sqlalchemy import select, func
+
 from src.database import SessionLocal
 from src.models import Article
-from sqlalchemy import select, func
-from datetime import datetime, timedelta, timezone
+from src.config import PINECONE_NAMESPACE
+
+
+VALID_STATUSES = {
+    "discovered",
+    "downloaded",
+    "processed",
+    "indexed",
+    "failed",
+}
+
 
 def _normalize_pmcid(pmcid: str) -> str:
     """Normalize and validate a PMC article identifier."""
@@ -34,13 +47,11 @@ def register_article(
 
     with SessionLocal.begin() as session:
 
-        # Check whether the article already exists
         existing_article = session.get(Article, pmcid)
 
         if existing_article is not None:
             return existing_article
 
-        # Create a new article
         article = Article(
             pmcid=pmcid,
             title=title,
@@ -51,17 +62,9 @@ def register_article(
 
         session.add(article)
         session.flush()
+        session.refresh(article)
 
         return article
-
-
-VALID_STATUSES = {
-    "discovered",
-    "downloaded",
-    "processed",
-    "indexed",
-    "failed",
-}
 
 
 def update_article_status(
@@ -70,6 +73,7 @@ def update_article_status(
     pdf_path: str | None = None,
     chunk_count: int | None = None,
     error_message: str | None = None,
+    namespace: str | None = None,
 ) -> Article:
     """Update an article's processing status."""
 
@@ -81,6 +85,18 @@ def update_article_status(
 
     if chunk_count is not None and chunk_count < 0:
         raise ValueError("Chunk count cannot be negative")
+
+    if status == "indexed":
+
+        if not namespace or not namespace.strip():
+            raise ValueError(
+                "Namespace is required for indexed articles"
+            )
+
+        if chunk_count is None or chunk_count <= 0:
+            raise ValueError(
+                "Indexed articles must have a positive chunk count"
+            )
 
     with SessionLocal.begin() as session:
 
@@ -101,8 +117,10 @@ def update_article_status(
         article.updated_at = func.sysutcdatetime()
 
         if status == "indexed":
+            article.indexed_namespace = namespace.strip()
             article.indexed_at = func.sysutcdatetime()
         else:
+            article.indexed_namespace = None
             article.indexed_at = None
 
         session.flush()
@@ -111,16 +129,26 @@ def update_article_status(
         return article
 
 
-def is_article_indexed(pmcid: str) -> bool:
-    """Check whether an article is already indexed."""
+def is_article_indexed(
+    pmcid: str,
+    namespace: str = PINECONE_NAMESPACE,
+) -> bool:
+    """Check whether an article is indexed in a namespace."""
 
     article = get_article(pmcid)
 
-    return article is not None and article.status == "indexed"
+    return (
+        article is not None
+        and article.status == "indexed"
+        and article.indexed_namespace == namespace
+    )
 
 
-def get_articles_by_status(status: str) -> list[Article]:
-    """Retrieve all articles with a particular status."""
+def get_articles_by_status(
+    status: str,
+    namespace: str | None = None,
+) -> list[Article]:
+    """Retrieve articles with a particular status."""
 
     status = status.strip().lower()
 
@@ -129,11 +157,16 @@ def get_articles_by_status(status: str) -> list[Article]:
 
     with SessionLocal() as session:
 
-        statement = (
-            select(Article)
-            .where(Article.status == status)
-            .order_by(Article.pmcid)
+        statement = select(Article).where(
+            Article.status == status
         )
+
+        if namespace is not None:
+            statement = statement.where(
+                Article.indexed_namespace == namespace
+            )
+
+        statement = statement.order_by(Article.pmcid)
 
         return list(session.scalars(statement).all())
 
@@ -157,6 +190,7 @@ def get_expired_pdfs(
             select(Article)
             .where(
                 Article.status == "indexed",
+                Article.indexed_namespace == PINECONE_NAMESPACE,
                 Article.pdf_path.is_not(None),
                 Article.indexed_at.is_not(None),
                 Article.indexed_at <= cutoff_date,
@@ -165,6 +199,7 @@ def get_expired_pdfs(
         )
 
         return list(session.scalars(statement).all())
+
 
 def clear_pdf_path(pmcid: str) -> None:
     """Remove the local PDF reference from an indexed article."""
@@ -178,8 +213,13 @@ def clear_pdf_path(pmcid: str) -> None:
         if article is None:
             raise ValueError(f"Article not found: {pmcid}")
 
-        if article.status != "indexed":
-            raise ValueError("Article has not been indexed")
+        if (
+            article.status != "indexed"
+            or article.indexed_namespace != PINECONE_NAMESPACE
+        ):
+            raise ValueError(
+                "Article is not indexed in the active namespace"
+            )
 
         article.pdf_path = None
         article.updated_at = func.sysutcdatetime()
