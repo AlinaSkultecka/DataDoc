@@ -1,0 +1,14 @@
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests/unit"]
+pythonpath = ["."]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = "-v --strict-markers"
+
+markers = [
+    "unit: Isolated tests without external services",
+    "integration: Tests involving multiple components",
+    "e2e: Complete application workflow tests",
+    "live: Tests requiring external APIs or services",
+]

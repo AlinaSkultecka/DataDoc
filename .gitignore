@@ -38,3 +38,14 @@ data/registry.db
 
 # PDF files
 data/**/*.pdf
+
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Generated evaluation reports
+evaluation/results/*.json
