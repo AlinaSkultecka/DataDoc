@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from src.api.schemas.health import HealthResponse, ErrorResponse
 from src.api.hardening import cors_origins, install_handlers
 from src.api.routers.health import router as health_router
 from fastapi.middleware.cors import CORSMiddleware
@@ -40,10 +41,10 @@ def create_app() -> FastAPI:
     )
 
     # Register API routers.
-    app.include_router(research_router)
-    app.include_router(articles_router)
-    app.include_router(ingestion_router)
-    app.include_router(statistics_router)
+    app.include_router(research_router, responses={500: {"model": ErrorResponse, "description": "Research failed"}})
+    app.include_router(articles_router, responses={500: {"model": ErrorResponse, "description": "Article lookup failed"}})
+    app.include_router(ingestion_router, responses={code: {"model": ErrorResponse, "description": description} for code, description in {401: "Invalid API key", 409: "Ingestion busy", 500: "Ingestion failed", 502: "Provider unavailable", 503: "Ingestion disabled"}.items()})
+    app.include_router(statistics_router, responses={500: {"model": ErrorResponse, "description": "Statistics failed"}})
     app.include_router(health_router)
 
     @app.get("/", tags=["Application"])
@@ -55,7 +56,7 @@ def create_app() -> FastAPI:
             "documentation": "/docs",
         }
 
-    @app.get("/health", tags=["Health"])
+    @app.get("/health", tags=["Health"], response_model=HealthResponse)
     def health_check() -> dict[str, str]:
 
         return {

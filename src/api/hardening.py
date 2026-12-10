@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 logger = logging.getLogger("datadoc.api")
+logger.setLevel(logging.INFO)
 
 
 def cors_origins():

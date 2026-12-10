@@ -1,4 +1,5 @@
 import logging
+from src.api.schemas.health import LivenessResponse, ReadinessResponse
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from src.core.database import test_connection as check_database
@@ -8,11 +9,11 @@ from src.settings import get_required_env
 router = APIRouter(tags=["Health"])
 logger = logging.getLogger(__name__)
 
-@router.get("/health/live")
+@router.get("/health/live", response_model=LivenessResponse)
 def live():
     return {"status": "alive"}
 
-@router.get("/health/ready")
+@router.get("/health/ready", response_model=ReadinessResponse, responses={503: {"model": ReadinessResponse, "description": "Dependency unavailable"}})
 def ready():
     checks = {}
     def configuration():

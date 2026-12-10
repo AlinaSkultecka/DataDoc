@@ -12,7 +12,7 @@ def normalize_pmcid(value):
     return value
 
 
-PMCID = Annotated[str, BeforeValidator(normalize_pmcid)]
+PMCID = Annotated[str, BeforeValidator(normalize_pmcid), Field(description="PMC followed by 1–27 digits; surrounding whitespace and lowercase are normalized.", examples=["PMC11730808"], json_schema_extra={"pattern": r"^\s*[Pp][Mm][Cc][0-9]{1,27}\s*$"})]
 
 
 class ArticleIngestionRequest(BaseModel):
@@ -32,7 +32,7 @@ class BatchIngestionRequest(BaseModel):
 
 class TopicIngestionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-    query: str = Field(min_length=1, max_length=500)
+    query: str = Field(min_length=1, max_length=500, examples=["MASLD liver fibrosis"])
     retmax: int = Field(default=5, ge=1, le=10, strict=True)
 
 
