@@ -1,18 +1,24 @@
+from functools import lru_cache
+
 from langchain_openai import OpenAIEmbeddings
 from langchain_core.documents import Document
 
-from src.config import (
-    OPENAI_API_KEY,
+from src.settings import (
+    get_required_env,
     OPENAI_EMBEDDING_MODEL,
     OPENAI_EMBEDDING_DIMENSIONS,
 )
 
 
-embedding_model = OpenAIEmbeddings(
-    api_key=OPENAI_API_KEY,
-    model=OPENAI_EMBEDDING_MODEL,
-    dimensions=OPENAI_EMBEDDING_DIMENSIONS,
-)
+@lru_cache(maxsize=1)
+def get_embedding_model() -> OpenAIEmbeddings:
+    """Return a configured and cached embedding client."""
+
+    return OpenAIEmbeddings(
+        api_key=get_required_env("OPENAI_API_KEY"),
+        model=OPENAI_EMBEDDING_MODEL,
+        dimensions=OPENAI_EMBEDDING_DIMENSIONS,
+    )
 
 
 def embed_query(text: str) -> list[float]:
@@ -21,7 +27,7 @@ def embed_query(text: str) -> list[float]:
     if not text.strip():
         raise ValueError("Query cannot be empty")
 
-    return embedding_model.embed_query(text)
+    return get_embedding_model().embed_query(text)
 
 
 def embed_documents(
@@ -44,7 +50,7 @@ def embed_documents(
     if any(not text.strip() for text in texts):
         raise ValueError("Documents cannot contain empty text")
 
-    vectors = embedding_model.embed_documents(
+    vectors = get_embedding_model().embed_documents(
         texts,
         chunk_size=batch_size,
     )

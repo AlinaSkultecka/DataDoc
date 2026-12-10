@@ -1,3 +1,4 @@
+import pytest
 import requests
 
 from unittest.mock import patch, Mock
@@ -10,23 +11,25 @@ from src.agent.web_research import (
 from src.agent.exceptions import ResearchProviderError
 
 
-def assert_provider_error(expected_message):
+@pytest.fixture(autouse=True)
+def mock_serpapi_key(monkeypatch):
+    """Provide a fake API key for unit tests."""
 
-    try:
+    monkeypatch.setattr(
+        "src.agent.web_research.get_required_env",
+        lambda name: "test-api-key",
+    )
+
+
+def assert_provider_error(expected_message: str):
+    """Verify the provider exception and its message."""
+
+    with pytest.raises(ResearchProviderError) as exc_info:
         search_web("liver fibrosis")
 
-    except ResearchProviderError as error:
+    assert exc_info.value.provider == "serpapi"
 
-        assert error.provider == "serpapi"
-
-        assert error.message == expected_message
-
-        print(f"PASS: {expected_message}")
-
-    else:
-        raise AssertionError(
-            "Expected ResearchProviderError"
-        )
+    assert exc_info.value.message == expected_message
 
 
 def test_timeout():
@@ -35,7 +38,6 @@ def test_timeout():
         "src.agent.web_research.requests.get",
         side_effect=requests.Timeout(),
     ):
-
         assert_provider_error(
             "Search request timed out"
         )
@@ -47,7 +49,6 @@ def test_connection_error():
         "src.agent.web_research.requests.get",
         side_effect=requests.ConnectionError(),
     ):
-
         assert_provider_error(
             "Search request failed"
         )
@@ -67,7 +68,6 @@ def test_http_error():
         "src.agent.web_research.requests.get",
         return_value=response,
     ):
-
         assert_provider_error(
             "HTTP request failed: 429"
         )
@@ -85,7 +85,6 @@ def test_provider_error():
         "src.agent.web_research.requests.get",
         return_value=response,
     ):
-
         assert_provider_error(
             "Search provider returned an error"
         )
@@ -101,7 +100,6 @@ def test_invalid_response():
         "src.agent.web_research.requests.get",
         return_value=response,
     ):
-
         assert_provider_error(
             "Invalid response format"
         )
@@ -119,41 +117,79 @@ def test_empty_results():
         "src.agent.web_research.requests.get",
         return_value=response,
     ):
-
-        results = search_web("liver fibrosis")
-
-        assert results == []
-
-        print("PASS: Empty search results")
+        assert search_web("liver fibrosis") == []
 
 
 def test_malformed_url():
 
-    result = extract_pmcid("https://[invalid")
-
-    assert result is None
-
-    print("PASS: Malformed URL rejected")
+    assert extract_pmcid(
+        "https://[invalid"
+    ) is None
 
 
-def main():
+def test_invalid_json():
 
-    test_timeout()
+    response = Mock()
 
-    test_connection_error()
+    response.json.side_effect = ValueError(
+        "Invalid JSON"
+    )
 
-    test_http_error()
-
-    test_provider_error()
-
-    test_invalid_response()
-
-    test_empty_results()
-
-    test_malformed_url()
-
-    print("\nAll web error tests passed.")
+    with patch(
+        "src.agent.web_research.requests.get",
+        return_value=response,
+    ):
+        assert_provider_error(
+            "Invalid JSON response"
+        )
 
 
-if __name__ == "__main__":
-    main()
+def test_invalid_organic_results():
+
+    response = Mock()
+
+    response.json.return_value = {
+        "organic_results": None,
+    }
+
+    with patch(
+        "src.agent.web_research.requests.get",
+        return_value=response,
+    ):
+        assert_provider_error(
+            "Invalid organic results"
+        )
+
+
+def test_invalid_result_item():
+
+    response = Mock()
+
+    response.json.return_value = {
+        "organic_results": ["invalid item"],
+    }
+
+    with patch(
+        "src.agent.web_research.requests.get",
+        return_value=response,
+    ):
+        assert_provider_error(
+            "Invalid organic results"
+        )
+
+
+def test_missing_configuration():
+
+    with patch(
+        "src.agent.web_research.get_required_env",
+        side_effect=ValueError("Missing environment variable"),
+    ):
+        with patch(
+            "src.agent.web_research.requests.get"
+        ) as mock_get:
+
+            assert_provider_error(
+                "Missing provider configuration"
+            )
+
+            mock_get.assert_not_called()

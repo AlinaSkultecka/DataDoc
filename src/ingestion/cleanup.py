@@ -1,6 +1,6 @@
 import logging
 
-from src.config import PDF_RETENTION_DAYS
+from src.settings import get_pdf_retention_days
 from src.ingestion.ingestion import BASE_DIR, PDF_DIR
 from src.ingestion.registry import (
     get_expired_pdfs,
@@ -12,10 +12,13 @@ logger = logging.getLogger(__name__)
 
 
 def cleanup_expired_pdfs(
-    retention_days: int = PDF_RETENTION_DAYS,
+    retention_days: int | None = None,
     dry_run: bool = True,
 ) -> dict[str, int]:
     """Remove expired PDFs belonging to indexed articles."""
+
+    if retention_days is None:
+        retention_days = get_pdf_retention_days()
 
     articles = get_expired_pdfs(retention_days)
 

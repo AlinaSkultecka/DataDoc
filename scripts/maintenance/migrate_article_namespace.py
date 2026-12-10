@@ -1,12 +1,12 @@
 from sqlalchemy import text
 
-from src.core.database import engine
+from src.core.database import get_engine
 
 
 def migrate_article_namespace() -> None:
     """Add namespace tracking to the existing article table."""
 
-    with engine.begin() as connection:
+    with get_engine().begin() as connection:
 
         # Add the column only if it does not exist.
         connection.execute(

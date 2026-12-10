@@ -1,27 +1,41 @@
+from functools import lru_cache
+
 from pinecone import Pinecone
 from langchain_core.documents import Document
 
-from src.config import (
-    PINECONE_API_KEY,
-    PINECONE_INDEX_NAME,
-    PINECONE_NAMESPACE,
+from src.settings import (
+    get_required_env,
+    get_pinecone_index_name,
+    get_pinecone_namespace,
     OPENAI_EMBEDDING_DIMENSIONS,
 )
 
 
-pc = Pinecone(api_key=PINECONE_API_KEY)
+@lru_cache(maxsize=1)
+def get_pinecone_client() -> Pinecone:
+    """Return a configured and cached Pinecone client."""
+
+    return Pinecone(
+        api_key=get_required_env("PINECONE_API_KEY")
+    )
 
 
 def get_index():
     """Connect to the configured Pinecone index."""
 
-    return pc.Index(PINECONE_INDEX_NAME)
+    index_name = get_pinecone_index_name()
+
+    return get_pinecone_client().Index(index_name)
 
 
 def validate_index() -> None:
     """Verify that the index is compatible with our embeddings."""
 
-    info = pc.describe_index(PINECONE_INDEX_NAME)
+    index_name = get_pinecone_index_name()
+
+    info = get_pinecone_client().describe_index(
+        index_name
+    )
 
     if not info.status["ready"]:
         raise RuntimeError("Pinecone index is not ready")
@@ -34,7 +48,9 @@ def validate_index() -> None:
         )
 
     if info.metric != "cosine":
-        raise ValueError("Pinecone index must use cosine similarity")
+        raise ValueError(
+            "Pinecone index must use cosine similarity"
+        )
 
 
 def get_index_stats():
@@ -46,9 +62,12 @@ def get_index_stats():
 
 
 def get_namespace_count(
-    namespace: str = PINECONE_NAMESPACE,
+    namespace: str | None = None,
 ) -> int:
     """Return the number of vectors in the selected namespace."""
+
+    if namespace is None:
+        namespace = get_pinecone_namespace()
 
     stats = get_index_stats()
 
@@ -64,7 +83,7 @@ def upsert_documents(
     documents: list[Document],
     vectors: list[list[float]],
     batch_size: int = 100,
-    namespace: str = PINECONE_NAMESPACE,
+    namespace: str | None = None,
 ) -> int:
     """Store document embeddings and metadata in Pinecone."""
 
@@ -72,10 +91,15 @@ def upsert_documents(
         raise ValueError("Batch size must be positive")
 
     if len(documents) != len(vectors):
-        raise ValueError("Document and vector counts must match")
+        raise ValueError(
+            "Document and vector counts must match"
+        )
 
     if not documents:
         return 0
+
+    if namespace is None:
+        namespace = get_pinecone_namespace()
 
     records = []
 

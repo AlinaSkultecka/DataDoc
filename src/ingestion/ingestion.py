@@ -5,7 +5,7 @@ from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from src.config import PINECONE_NAMESPACE
+from src.settings import get_pinecone_namespace
 from src.research.research import SESSION
 from src.ingestion.preprocessing import remove_references
 from src.ingestion.registry import (
@@ -273,16 +273,20 @@ def ingest_article(
     pmcid: str,
     chunk_size: int = 1000,
     chunk_overlap: int = 200,
+    namespace: str | None = None,
 ) -> list[Document]:
     """Download, preprocess and register a PMC article."""
 
     pmcid = pmcid.strip().upper()
 
+    if namespace is None:
+        namespace = get_pinecone_namespace()
+
     # Register the article in SQL Server.
     register_article(pmcid)
 
-    # Skip articles indexed in the active namespace.
-    if is_article_indexed(pmcid, PINECONE_NAMESPACE):
+    # Skip articles indexed in the selected namespace.
+    if is_article_indexed(pmcid, namespace):
         return []
 
     try:

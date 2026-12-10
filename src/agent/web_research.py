@@ -3,7 +3,7 @@ import requests
 
 from urllib.parse import urlparse
 
-from src.config import SERPAPI_KEY
+from src.settings import get_required_env
 from src.agent.exceptions import ResearchProviderError
 
 
@@ -24,10 +24,19 @@ def search_web(
     if max_results <= 0:
         raise ValueError("max_results must be positive")
 
+    try:
+        api_key = get_required_env("SERPAPI_KEY")
+
+    except ValueError:
+        raise ResearchProviderError(
+            provider="serpapi",
+            message="Missing provider configuration",
+        ) from None
+
     params = {
         "engine": "google",
         "q": query,
-        "api_key": SERPAPI_KEY,
+        "api_key": api_key,
         "num": max_results,
         "hl": "en",
     }
@@ -40,8 +49,6 @@ def search_web(
         )
 
         response.raise_for_status()
-
-        data = response.json()
 
     except requests.Timeout:
         raise ResearchProviderError(
@@ -68,6 +75,15 @@ def search_web(
             message="Search request failed",
         ) from None
 
+    try:
+        data = response.json()
+
+    except ValueError:
+        raise ResearchProviderError(
+            provider="serpapi",
+            message="Invalid JSON response",
+        ) from None
+
     if not isinstance(data, dict):
         raise ResearchProviderError(
             provider="serpapi",
@@ -80,19 +96,36 @@ def search_web(
             message="Search provider returned an error",
         )
 
+    organic_results = data.get("organic_results", [])
+
+    if not isinstance(organic_results, list):
+        raise ResearchProviderError(
+            provider="serpapi",
+            message="Invalid organic results",
+        )
+
+    if any(
+        not isinstance(item, dict)
+        for item in organic_results
+    ):
+        raise ResearchProviderError(
+            provider="serpapi",
+            message="Invalid organic results",
+        )
+
     results = []
 
-    for item in data.get("organic_results", []):
+    for item in organic_results:
 
         url = item.get("link")
 
-        if not url:
+        if not isinstance(url, str) or not url.strip():
             continue
 
         results.append({
-            "title": item.get("title", ""),
+            "title": item.get("title") or "",
             "url": url,
-            "snippet": item.get("snippet", ""),
+            "snippet": item.get("snippet") or "",
             "position": item.get("position"),
         })
 
@@ -101,8 +134,12 @@ def search_web(
 
     return results
 
+
 def extract_pmcid(url: str) -> str | None:
     """Extract a PMCID from a supported scientific URL."""
+
+    if not isinstance(url, str):
+        return None
 
     try:
         parsed_url = urlparse(url)
@@ -147,6 +184,7 @@ def extract_pmcid(url: str) -> str | None:
 
     return None
 
+
 def discover_pmc_articles(
     query: str,
     max_results: int = 10,
@@ -164,7 +202,6 @@ def discover_pmc_articles(
         for pmcid in (exclude_pmcids or set())
     }
 
-    # Encourage scientific repository results.
     web_query = f"{query} PMC"
 
     results = search_web(
@@ -178,11 +215,9 @@ def discover_pmc_articles(
 
         pmcid = extract_pmcid(result["url"])
 
-        # Ignore unsupported websites.
         if not pmcid:
             continue
 
-        # Ignore duplicate or previously retrieved articles.
         if pmcid in excluded:
             continue
 
@@ -193,7 +228,6 @@ def discover_pmc_articles(
             "position": result["position"],
         })
 
-        # Prevent duplicate article discovery.
         excluded.add(pmcid)
 
     return discovered

@@ -1,6 +1,6 @@
 import logging
 
-from src.config import PINECONE_NAMESPACE
+from src.settings import get_pinecone_namespace
 from src.ingestion.ingestion import ingest_article
 from src.rag.embeddings import embed_documents
 from src.rag.vector_store import upsert_documents
@@ -16,13 +16,23 @@ from src.research.research import pmc_esearch
 logger = logging.getLogger(__name__)
 
 
-def index_article(pmcid: str) -> dict:
+def index_article(
+    pmcid: str,
+    namespace: str | None = None,
+) -> dict:
     """Process and index a research article in Pinecone."""
 
     pmcid = pmcid.strip().upper()
 
-    # Skip articles indexed in the active namespace.
-    if is_article_indexed(pmcid, PINECONE_NAMESPACE):
+    # Resolve the namespace when needed.
+    if namespace is None:
+        namespace = get_pinecone_namespace()
+
+    if not namespace.strip():
+        raise ValueError("Namespace cannot be empty")
+
+    # Skip articles already indexed in the selected namespace.
+    if is_article_indexed(pmcid, namespace):
 
         article = get_article(pmcid)
 
@@ -30,29 +40,32 @@ def index_article(pmcid: str) -> dict:
             "pmcid": pmcid,
             "status": "skipped",
             "chunk_count": article.chunk_count,
-            "namespace": PINECONE_NAMESPACE,
+            "namespace": namespace,
         }
 
     try:
         # Step 1: Prepare preprocessed document chunks.
-        documents = ingest_article(pmcid)
+        documents = ingest_article(
+            pmcid,
+            namespace=namespace,
+        )
 
         if not documents:
             return {
                 "pmcid": pmcid,
                 "status": "failed",
                 "chunk_count": 0,
-                "namespace": PINECONE_NAMESPACE,
+                "namespace": namespace,
             }
 
         # Step 2: Generate embeddings.
         vectors = embed_documents(documents)
 
-        # Step 3: Store vectors in the active namespace.
+        # Step 3: Store vectors in the selected namespace.
         count = upsert_documents(
             documents=documents,
             vectors=vectors,
-            namespace=PINECONE_NAMESPACE,
+            namespace=namespace,
         )
 
         if count != len(documents):
@@ -63,21 +76,21 @@ def index_article(pmcid: str) -> dict:
             pmcid,
             status="indexed",
             chunk_count=count,
-            namespace=PINECONE_NAMESPACE,
+            namespace=namespace,
         )
 
         logger.info(
             "Indexed article %s with %s chunks in %s",
             pmcid,
             count,
-            PINECONE_NAMESPACE,
+            namespace,
         )
 
         return {
             "pmcid": pmcid,
             "status": "indexed",
             "chunk_count": count,
-            "namespace": PINECONE_NAMESPACE,
+            "namespace": namespace,
         }
 
     except Exception as error:
@@ -99,8 +112,16 @@ def index_article(pmcid: str) -> dict:
 
 def index_articles(
     pmcids: list[str],
+    namespace: str | None = None,
 ) -> dict:
     """Index multiple research articles independently."""
+
+    # Resolve the namespace once for the entire batch.
+    if namespace is None:
+        namespace = get_pinecone_namespace()
+
+    if not namespace.strip():
+        raise ValueError("Namespace cannot be empty")
 
     results = {
         "total": len(pmcids),
@@ -108,14 +129,17 @@ def index_articles(
         "skipped": 0,
         "failed": 0,
         "chunks_indexed": 0,
-        "namespace": PINECONE_NAMESPACE,
+        "namespace": namespace,
         "articles": [],
     }
 
     for pmcid in pmcids:
 
         try:
-            result = index_article(pmcid)
+            result = index_article(
+                pmcid,
+                namespace=namespace,
+            )
 
             status = result["status"]
 
@@ -134,7 +158,7 @@ def index_articles(
                 "pmcid": pmcid,
                 "status": "failed",
                 "error": str(error),
-                "namespace": PINECONE_NAMESPACE,
+                "namespace": namespace,
             })
 
             logger.exception(
@@ -157,6 +181,9 @@ def index_research_topic(
     if retmax <= 0:
         raise ValueError("retmax must be positive")
 
+    # Resolve configuration before external requests.
+    namespace = get_pinecone_namespace()
+
     pmc_ids = pmc_esearch(
         query,
         retmax=retmax,
@@ -170,4 +197,7 @@ def index_research_topic(
     for pmcid in pmcids:
         register_article(pmcid)
 
-    return index_articles(pmcids)
+    return index_articles(
+        pmcids,
+        namespace=namespace,
+    )

@@ -4,7 +4,7 @@ from collections import defaultdict
 
 from src.evaluation.evaluation import precision_at_k
 
-from src.config import BASE_DIR
+from src.paths import BASE_DIR
 RESULTS_DIR = BASE_DIR / "evaluation" / "results"
 
 

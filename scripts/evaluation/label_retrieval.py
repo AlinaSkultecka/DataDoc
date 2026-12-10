@@ -5,7 +5,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 
 
-from src.config import BASE_DIR
+from src.paths import BASE_DIR
 
 RESULTS_DIR = BASE_DIR / "evaluation" / "results"
 

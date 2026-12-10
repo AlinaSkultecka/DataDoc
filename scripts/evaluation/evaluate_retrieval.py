@@ -11,7 +11,7 @@ from src.rag.retrieval import (
     diversified_search,
 )
 
-from src.config import PINECONE_NAMESPACE
+from src.settings import get_pinecone_namespace
 
 from src.evaluation.evaluation import (
     hit_rate_at_k,
@@ -20,7 +20,7 @@ from src.evaluation.evaluation import (
 )
 
 
-from src.config import BASE_DIR
+from src.paths import BASE_DIR
 
 QUESTIONS_PATH = BASE_DIR / "evaluation" / "questions.json"
 RESULTS_DIR = BASE_DIR / "evaluation" / "results"
@@ -30,9 +30,15 @@ TOP_K = 5
 
 def evaluate_retrieval(
     strategy: str = "baseline",
-    namespace: str = PINECONE_NAMESPACE,
+    namespace: str | None = None,
 ) -> dict:
     """Evaluate semantic retrieval against benchmark questions."""
+
+    if namespace is None:
+        namespace = get_pinecone_namespace()
+
+    if not namespace.strip():
+        raise ValueError("Namespace cannot be empty")
 
     # Available retrieval strategies.
     strategies = {
@@ -202,11 +208,20 @@ if __name__ == "__main__":
     parser.add_argument(
         "--namespace",
         choices=["datadoc-v2", "datadoc-v2-clean"],
-        default=PINECONE_NAMESPACE,
+        default=None,
         help="Pinecone namespace to evaluate",
     )
 
     args = parser.parse_args()
+
+    if args.namespace is None:
+        args.namespace = get_pinecone_namespace()
+
+    if args.namespace not in {
+        "datadoc-v2",
+        "datadoc-v2-clean",
+    }:
+        parser.error("Invalid evaluation namespace")
 
     # Execute the selected evaluation strategy.
     report = evaluate_retrieval(
@@ -223,7 +238,7 @@ if __name__ == "__main__":
     print("=" * 70)
 
     print("Strategy:", args.strategy)
-    print("Namespace:", args.namespace)
+    print("Namespace:", report["namespace"])
 
     print(json.dumps(report["summary"], indent=4))
 

@@ -1,3 +1,5 @@
+import logging
+
 from datetime import datetime, timezone
 
 from src.research.research import (
@@ -7,6 +9,10 @@ from src.research.research import (
 )
 
 from src.agent.web_research import discover_pmc_articles
+from src.agent.exceptions import ResearchProviderError
+
+
+logger = logging.getLogger(__name__)
 
 
 def retrieve_pmc_evidence(
@@ -14,6 +20,7 @@ def retrieve_pmc_evidence(
     max_articles: int = 3,
     exclude_pmcids: set[str] | None = None,
     discovery_method: str = "pmc_search",
+    errors: list[str] | None = None,
 ) -> list[dict]:
     """Retrieve and normalize scientific abstracts."""
 
@@ -47,7 +54,6 @@ def retrieve_pmc_evidence(
     if not normalized_ids:
         return []
 
-    # ESummary expects numeric PMC identifiers.
     numeric_ids = [
         pmcid.removeprefix("PMC")
         for pmcid in normalized_ids
@@ -58,13 +64,13 @@ def retrieve_pmc_evidence(
     if articles.empty:
         return []
 
-    # Map article identifiers to their metadata.
     article_map = {
         str(article["pmcid"]).strip().upper(): article
         for _, article in articles.iterrows()
     }
 
     evidence = []
+    failed_articles = []
 
     # Preserve the original search result order.
     for pmcid in normalized_ids:
@@ -74,7 +80,24 @@ def retrieve_pmc_evidence(
         if article is None:
             continue
 
-        abstract = fetch_pmc_abstract(pmcid)
+        try:
+            abstract = fetch_pmc_abstract(pmcid)
+
+        except ResearchProviderError as error:
+
+            failed_articles.append(pmcid)
+
+            if errors is not None:
+                errors.append(f"{pmcid}: {error}")
+
+            logger.warning(
+                "Abstract retrieval failed for %s: %s",
+                pmcid,
+                error,
+            )
+
+            # Continue retrieving other articles.
+            continue
 
         if not abstract or not abstract.strip():
             continue
@@ -101,12 +124,24 @@ def retrieve_pmc_evidence(
         if len(evidence) >= max_articles:
             break
 
+    # Do not silently report provider failures as empty results.
+    if not evidence and failed_articles:
+        raise ResearchProviderError(
+            provider="pmc",
+            message=(
+                "Abstract retrieval failed and "
+                "no usable abstracts were collected"
+            ),
+        )
+
     return evidence
+
 
 def search_external_articles(
     query: str,
     max_articles: int = 3,
     exclude_pmcids: set[str] | None = None,
+    errors: list[str] | None = None,
 ) -> list[dict]:
     """Discover scientific evidence through PMC search."""
 
@@ -137,12 +172,15 @@ def search_external_articles(
         max_articles=max_articles,
         exclude_pmcids=exclude_pmcids,
         discovery_method="pmc_search",
+        errors=errors,
     )
+
 
 def search_web_articles(
     query: str,
     max_articles: int = 3,
     exclude_pmcids: set[str] | None = None,
+    errors: list[str] | None = None,
 ) -> list[dict]:
     """Discover scientific evidence through SerpAPI."""
 
@@ -168,4 +206,5 @@ def search_web_articles(
         max_articles=max_articles,
         exclude_pmcids=exclude_pmcids,
         discovery_method="serpapi",
+        errors=errors,
     )

@@ -2,9 +2,13 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select, func
 
-from src.core.database import SessionLocal
+from src.core.database import (
+    SessionLocal,
+    get_session_factory,
+)
+
 from src.core.models import Article
-from src.config import PINECONE_NAMESPACE
+from src.settings import get_pinecone_namespace
 
 
 VALID_STATUSES = {
@@ -45,7 +49,7 @@ def register_article(
 
     pmcid = _normalize_pmcid(pmcid)
 
-    with SessionLocal.begin() as session:
+    with get_session_factory().begin() as session:
 
         existing_article = session.get(Article, pmcid)
 
@@ -98,7 +102,7 @@ def update_article_status(
                 "Indexed articles must have a positive chunk count"
             )
 
-    with SessionLocal.begin() as session:
+    with get_session_factory().begin() as session:
 
         article = session.get(Article, pmcid)
 
@@ -131,9 +135,12 @@ def update_article_status(
 
 def is_article_indexed(
     pmcid: str,
-    namespace: str = PINECONE_NAMESPACE,
+    namespace: str | None = None,
 ) -> bool:
     """Check whether an article is indexed in a namespace."""
+
+    if namespace is None:
+        namespace = get_pinecone_namespace()
 
     article = get_article(pmcid)
 
@@ -179,6 +186,8 @@ def get_expired_pdfs(
     if retention_days < 1:
         raise ValueError("Retention days must be positive")
 
+    namespace = get_pinecone_namespace()
+
     cutoff_date = (
         datetime.now(timezone.utc)
         - timedelta(days=retention_days)
@@ -190,7 +199,7 @@ def get_expired_pdfs(
             select(Article)
             .where(
                 Article.status == "indexed",
-                Article.indexed_namespace == PINECONE_NAMESPACE,
+                Article.indexed_namespace == namespace,
                 Article.pdf_path.is_not(None),
                 Article.indexed_at.is_not(None),
                 Article.indexed_at <= cutoff_date,
@@ -205,8 +214,9 @@ def clear_pdf_path(pmcid: str) -> None:
     """Remove the local PDF reference from an indexed article."""
 
     pmcid = _normalize_pmcid(pmcid)
+    namespace = get_pinecone_namespace()
 
-    with SessionLocal.begin() as session:
+    with get_session_factory().begin() as session:
 
         article = session.get(Article, pmcid)
 
@@ -215,7 +225,7 @@ def clear_pdf_path(pmcid: str) -> None:
 
         if (
             article.status != "indexed"
-            or article.indexed_namespace != PINECONE_NAMESPACE
+            or article.indexed_namespace != namespace
         ):
             raise ValueError(
                 "Article is not indexed in the active namespace"

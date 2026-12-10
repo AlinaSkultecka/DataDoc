@@ -1,6 +1,6 @@
 from src.rag.embeddings import embed_query
 from src.rag.vector_store import get_index
-from src.config import PINECONE_NAMESPACE
+from src.settings import get_pinecone_namespace
 from src.rag.ranking import diversify_results
 
 
@@ -8,7 +8,7 @@ def semantic_search(
     query: str,
     top_k: int = 5,
     pmcid: str | None = None,
-    namespace: str = PINECONE_NAMESPACE,
+    namespace: str | None = None,
 ) -> list[dict]:
     """Retrieve relevant research chunks, optionally filtered by PMCID."""
 
@@ -34,6 +34,10 @@ def semantic_search(
 
     # Generate the query embedding.
     query_vector = embed_query(query)
+
+    # Resolve the configured namespace when needed.
+    if namespace is None:
+        namespace = get_pinecone_namespace()
 
     index = get_index()
 
@@ -71,7 +75,7 @@ def diversified_search(
     candidate_k: int = 20,
     max_per_article: int = 3,
     pmcid: str | None = None,
-    namespace: str = PINECONE_NAMESPACE,
+    namespace: str | None = None,
 ) -> list[dict]:
 
     if top_k <= 0:

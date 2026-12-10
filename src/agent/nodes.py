@@ -1,5 +1,8 @@
+import logging
+
 from src.agent.llm import get_llm
 from src.agent.state import AgentState
+from src.agent.exceptions import ResearchProviderError
 
 from src.agent.schemas import (
     RoutingDecision,
@@ -29,6 +32,9 @@ from src.agent.external_research import (
 )
 
 
+logger = logging.getLogger(__name__)
+
+
 # ============================================================
 # STAGE 1: LOCAL SCIENTIFIC RESEARCH
 # ============================================================
@@ -42,7 +48,6 @@ def route_question(state: AgentState) -> dict:
     if not question.strip():
         raise ValueError("Question cannot be empty")
 
-    # Configure the LLM to return a structured decision.
     router = get_llm().with_structured_output(
         RoutingDecision
     )
@@ -52,7 +57,6 @@ def route_question(state: AgentState) -> dict:
         ("human", question),
     ])
 
-    # Return only the fields that should be updated.
     return {
         "strategy": decision.strategy,
         "routing_reason": decision.reason,
@@ -78,11 +82,12 @@ def assess_evidence(state: AgentState) -> dict:
 
     chunks = state["retrieved_chunks"]
 
-    # Avoid an unnecessary LLM request if retrieval is empty.
     if not chunks:
         return {
             "evidence_sufficient": False,
-            "evidence_reason": "No scientific evidence retrieved.",
+            "evidence_reason": (
+                "No scientific evidence retrieved."
+            ),
         }
 
     evidence = format_evidence(chunks)
@@ -118,7 +123,6 @@ def generate_search_query(state: AgentState) -> dict:
 
     evidence_reason = state["evidence_reason"]
 
-    # Configure the LLM to return structured output.
     planner = get_llm().with_structured_output(
         SearchQueryDecision
     )
@@ -140,28 +144,45 @@ def generate_search_query(state: AgentState) -> dict:
     }
 
 
-def retrieve_external_documents(state: AgentState) -> dict:
+def retrieve_external_documents(
+    state: AgentState,
+) -> dict:
     """Retrieve additional scientific evidence from PMC."""
 
     query = state["external_query"]
 
     local_chunks = state.get("retrieved_chunks", [])
 
-    # Identify articles already represented in local evidence.
     excluded_pmcids = {
         chunk["pmcid"]
         for chunk in local_chunks
     }
 
-    external_chunks = search_external_articles(
-        query=query,
-        max_articles=3,
-        exclude_pmcids=excluded_pmcids,
-    )
+    errors = []
+
+    try:
+        external_chunks = search_external_articles(
+            query=query,
+            max_articles=3,
+            exclude_pmcids=excluded_pmcids,
+            errors=errors,
+        )
+
+    except ResearchProviderError as error:
+
+        logger.warning(
+            "External research failed: %s",
+            error,
+        )
+
+        errors.append(str(error))
+
+        external_chunks = []
 
     return {
         "external_chunks": external_chunks,
         "external_search_performed": True,
+        "external_search_error": "; ".join(errors),
     }
 
 
@@ -172,10 +193,10 @@ def combine_evidence(state: AgentState) -> dict:
 
     external_chunks = state.get("external_chunks", [])
 
-    combined_chunks = local_chunks + external_chunks
-
     return {
-        "retrieved_chunks": combined_chunks,
+        "retrieved_chunks": (
+            local_chunks + external_chunks
+        ),
     }
 
 
@@ -183,15 +204,27 @@ def reassess_evidence(state: AgentState) -> dict:
     """Evaluate the combined scientific evidence."""
 
     if not state.get("external_chunks"):
+
+        if state.get("external_search_error"):
+            message = (
+                "External research could not be "
+                "completed successfully."
+            )
+
+        else:
+            message = (
+                "External research returned "
+                "no additional evidence."
+            )
+
         return {
             "evidence_sufficient": False,
             "evidence_reason": (
-                f"{state['evidence_reason']} "
-                "External research returned no additional evidence."
+                f"{state['evidence_reason']} {message}"
             ),
         }
 
-    # Reuse the existing evidence assessment logic.
+    # Partial failures do not prevent evidence assessment.
     return assess_evidence(state)
 
 
@@ -209,7 +242,6 @@ def generate_web_query(state: AgentState) -> dict:
 
     previous_query = state.get("external_query", "")
 
-    # Generate a structured Google search query.
     planner = get_llm().with_structured_output(
         SearchQueryDecision
     )
@@ -224,7 +256,6 @@ def generate_web_query(state: AgentState) -> dict:
         ),
     ])
 
-    # Validate the generated query before using it.
     query = validate_search_query(decision.query)
 
     return {
@@ -240,54 +271,77 @@ def retrieve_web_documents(state: AgentState) -> dict:
 
     existing_chunks = state.get("retrieved_chunks", [])
 
-    # Exclude articles from both local and direct PMC research.
     excluded_pmcids = {
         chunk["pmcid"]
         for chunk in existing_chunks
     }
 
-    # Discover articles and retrieve their scientific abstracts.
-    web_chunks = search_web_articles(
-        query=query,
-        max_articles=3,
-        exclude_pmcids=excluded_pmcids,
-    )
+    errors = []
+
+    try:
+        web_chunks = search_web_articles(
+            query=query,
+            max_articles=3,
+            exclude_pmcids=excluded_pmcids,
+            errors=errors,
+        )
+
+    except ResearchProviderError as error:
+
+        logger.warning(
+            "Web research failed: %s",
+            error,
+        )
+
+        errors.append(str(error))
+
+        web_chunks = []
 
     return {
         "web_chunks": web_chunks,
         "web_search_performed": True,
+        "web_search_error": "; ".join(errors),
     }
 
 
 def combine_web_evidence(state: AgentState) -> dict:
-    """Combine existing evidence with newly discovered abstracts."""
+    """Combine existing evidence with discovered abstracts."""
 
     existing_chunks = state.get("retrieved_chunks", [])
 
     web_chunks = state.get("web_chunks", [])
 
-    # Append evidence to preserve existing source identifiers.
-    combined_chunks = existing_chunks + web_chunks
-
     return {
-        "retrieved_chunks": combined_chunks,
+        "retrieved_chunks": (
+            existing_chunks + web_chunks
+        ),
     }
 
 
 def assess_final_evidence(state: AgentState) -> dict:
     """Evaluate evidence after all research stages."""
 
-    # Avoid another LLM request if no new evidence was found.
     if not state.get("web_chunks"):
+
+        if state.get("web_search_error"):
+            message = (
+                "Web research could not be "
+                "completed successfully."
+            )
+
+        else:
+            message = (
+                "Web research returned "
+                "no additional evidence."
+            )
+
         return {
             "evidence_sufficient": False,
             "evidence_reason": (
-                f"{state['evidence_reason']} "
-                "Web research returned no additional evidence."
+                f"{state['evidence_reason']} {message}"
             ),
         }
 
-    # Reuse the same scientific evidence evaluator.
     return assess_evidence(state)
 
 
@@ -317,15 +371,12 @@ def generate_answer(state: AgentState) -> dict:
 
     answer = response.content
 
-    # Validate the response type.
     if not isinstance(answer, str):
         raise ValueError("Expected a text response")
 
-    # Reject empty answers.
     if not answer.strip():
         raise ValueError("Generated answer is empty")
 
-    # Reject missing or invented citation identifiers.
     citations = validate_citations(
         answer=answer,
         chunks=chunks,
@@ -340,10 +391,23 @@ def generate_answer(state: AgentState) -> dict:
 def insufficient_evidence(state: AgentState) -> dict:
     """Return a safe response when evidence is insufficient."""
 
+    answer = (
+        "The available scientific evidence is insufficient "
+        "to answer this question reliably."
+    )
+
+    # Explain when research was limited by provider failures.
+    if (
+        state.get("external_search_error")
+        or state.get("web_search_error")
+    ):
+        answer += (
+            " Some external research requests failed, "
+            "which limited the available evidence. "
+            "Please try again later."
+        )
+
     return {
-        "answer": (
-            "The available scientific evidence is insufficient "
-            "to answer this question reliably."
-        ),
+        "answer": answer,
         "citations": [],
     }

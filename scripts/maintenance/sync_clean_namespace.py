@@ -78,7 +78,7 @@ def sync_clean_namespace() -> None:
         print(f"Verified {pmcid}: {clean_count} vectors")
 
     # Update all SQL records in one transaction.
-    with SessionLocal.begin() as session:
+    with get_session_factory().begin() as session:
 
         articles = list(
             session.scalars(

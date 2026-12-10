@@ -1,6 +1,6 @@
 import requests
 
-from src.config import SERPAPI_KEY
+from src.settings import get_required_env
 
 
 SERPAPI_URL = "https://serpapi.com/search.json"
@@ -13,7 +13,7 @@ def main():
     params = {
         "engine": "google",
         "q": query,
-        "api_key": SERPAPI_KEY,
+        "api_key": get_required_env("SERPAPI_KEY"),
         "num": 5,
         "hl": "en",
     }
