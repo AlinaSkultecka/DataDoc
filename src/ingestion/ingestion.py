@@ -1,7 +1,7 @@
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from langchain_community.document_loaders import PyPDFLoader
+from pypdf import PdfReader
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
@@ -175,21 +175,18 @@ def extract_pdf_text(file_path: Path) -> list[Document]:
     if file_path.suffix.lower() != ".pdf":
         raise ValueError("File must be a PDF")
 
-    # Initialize the PDF loader
-    loader = PyPDFLoader(str(file_path))
-
-    # Extract all pages
-    pages = loader.load()
-
-    # Remove pages without readable text
-    pages = [
-        page for page in pages
-        if page.page_content.strip()
-    ]
-
-    # Add article identification to metadata
-    for page in pages:
-        page.metadata["pmcid"] = file_path.stem
+    pages = []
+    with file_path.open("rb") as stream:
+        reader = PdfReader(stream)
+        labels = reader.page_labels
+        for index, page in enumerate(reader.pages):
+            text = (page.extract_text() or "").strip()
+            if text:
+                pages.append(Document(page_content=text, metadata={
+                    "source": str(file_path), "pmcid": file_path.stem,
+                    "page": index, "page_label": labels[index],
+                    "total_pages": len(reader.pages),
+                }))
 
     return pages
 

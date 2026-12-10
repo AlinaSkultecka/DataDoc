@@ -7,6 +7,14 @@ from src.api.services.ingestion_service import IngestionBusyError
 
 client = TestClient(create_app())
 
+@pytest.fixture(autouse=True)
+def configured_key(monkeypatch):
+    monkeypatch.setenv("INGESTION_API_KEY", "test-key-" + "x" * 32)
+    client.headers["X-API-Key"] = "test-key-" + "x" * 32
+    yield
+    del client.headers["X-API-Key"]
+
+
 
 @pytest.mark.parametrize("path,body", [
     ("article", {"pmcid": "bad"}), ("article", {"pmcid": "PMC" + "1"*28}),

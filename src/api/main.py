@@ -1,4 +1,6 @@
 from fastapi import FastAPI
+from src.api.hardening import cors_origins, install_handlers
+from src.api.routers.health import router as health_router
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.api.routers.research import (
@@ -27,15 +29,14 @@ def create_app() -> FastAPI:
         version="0.1.0",
     )
 
+    install_handlers(app)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[
-            "http://localhost:5173",
-            "http://127.0.0.1:5173",
-        ],
+        allow_origins=cors_origins(),
         allow_credentials=False,
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
+        expose_headers=["X-Request-ID"],
     )
 
     # Register API routers.
@@ -43,6 +44,7 @@ def create_app() -> FastAPI:
     app.include_router(articles_router)
     app.include_router(ingestion_router)
     app.include_router(statistics_router)
+    app.include_router(health_router)
 
     @app.get("/", tags=["Application"])
     def root() -> dict[str, str]:

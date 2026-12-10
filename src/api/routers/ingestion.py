@@ -1,5 +1,5 @@
 import logging
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from src.agent.exceptions import ResearchProviderError
 from src.api.schemas.ingestion import (
     ArticleIngestionRequest, BatchIngestionRequest, TopicIngestionRequest,
@@ -9,8 +9,10 @@ from src.api.services.ingestion_service import (
     ingest_single, ingest_batch, ingest_topic, IngestionBusyError,
 )
 
+from src.api.security import require_ingestion_key
+
 logger = logging.getLogger(__name__)
-router = APIRouter(prefix="/api/v1/ingestion", tags=["Ingestion"])
+router = APIRouter(prefix="/api/v1/ingestion", tags=["Ingestion"], dependencies=[Depends(require_ingestion_key)])
 
 
 def _run(service, *args):

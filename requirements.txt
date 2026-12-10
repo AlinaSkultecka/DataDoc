@@ -1,7 +1,6 @@
 langchain-text-splitters
 openai
 langchain
-langchain-community
 langchain-openai
 langgraph
 python-dotenv
