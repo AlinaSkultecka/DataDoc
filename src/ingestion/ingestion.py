@@ -14,6 +14,10 @@ from src.ingestion.registry import (
     is_article_indexed,
 )
 
+from src.ingestion.metadata import (
+    enrich_metadata_for_ingestion,
+)
+
 # Configuration
 PMC_S3_URL = "https://pmc-oa-opendata.s3.amazonaws.com"
 
@@ -285,9 +289,13 @@ def ingest_article(
     # Register the article in SQL Server.
     register_article(pmcid)
 
-    # Skip articles indexed in the selected namespace.
+    # Skip articles already indexed in this namespace.
     if is_article_indexed(pmcid, namespace):
         return []
+
+    # Enrich bibliographic metadata.
+    # Provider failures must not block ingestion.
+    enrich_metadata_for_ingestion(pmcid)
 
     try:
         # Download or reuse an existing PDF.
@@ -302,7 +310,9 @@ def ingest_article(
             return []
 
         # Store a relative path for portability.
-        relative_path = file_path.relative_to(BASE_DIR).as_posix()
+        relative_path = (
+            file_path.relative_to(BASE_DIR).as_posix()
+        )
 
         update_article_status(
             pmcid,
