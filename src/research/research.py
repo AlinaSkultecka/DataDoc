@@ -197,6 +197,8 @@ def pmc_esummary(
         "pubdate",
         "journal",
         "authors",
+        "author_names",
+        "doi",
         "url",
     ]
 
@@ -259,7 +261,6 @@ def pmc_esummary(
                     message="Invalid article metadata",
                 )
 
-            # Individual unavailable articles can be skipped.
             if not item or item.get("error"):
                 continue
 
@@ -283,25 +284,37 @@ def pmc_esummary(
                     message="Invalid article metadata",
                 )
 
-            authors = ", ".join(
-                author["name"]
+            author_names = [
+                author["name"].strip()
                 for author in author_items
                 if isinstance(author.get("name"), str)
-                and author["name"]
-            )
+                and author["name"].strip()
+            ]
+
+            # Preserve the existing authors column.
+            authors = ", ".join(author_names)
 
             pmcid = f"PMC{pmc_id}"
+            doi = None
 
             for article_id in article_ids:
 
-                if article_id.get("idtype") == "pmcid":
+                id_type = article_id.get("idtype")
+                value = article_id.get("value")
 
-                    value = article_id.get("value")
+                if not isinstance(value, str):
+                    continue
 
-                    if isinstance(value, str) and value:
-                        pmcid = value.strip().upper()
+                value = value.strip()
 
-                    break
+                if not value:
+                    continue
+
+                if id_type == "pmcid":
+                    pmcid = value.upper()
+
+                elif id_type == "doi":
+                    doi = value
 
             if not re.fullmatch(r"PMC[0-9]+", pmcid):
                 raise ResearchProviderError(
@@ -319,6 +332,8 @@ def pmc_esummary(
                     or item.get("source", "")
                 ),
                 "authors": authors,
+                "author_names": author_names,
+                "doi": doi,
                 "url": (
                     f"https://pmc.ncbi.nlm.nih.gov/"
                     f"articles/{pmcid}/"

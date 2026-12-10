@@ -102,6 +102,7 @@ def retrieve_pmc_evidence(
         if not abstract or not abstract.strip():
             continue
 
+        # Preserve scientific evidence and bibliographic metadata.
         evidence.append({
             "id": f"{pmcid}_abstract",
             "pmcid": pmcid,
@@ -113,8 +114,14 @@ def retrieve_pmc_evidence(
                 f"articles/{pmcid}/"
             ),
             "metadata": {
-                "title": str(article["title"]),
-                "pubdate": str(article["pubdate"]),
+                "title": article.get("title"),
+                "pubdate": article.get("pubdate"),
+                "journal": article.get("journal"),
+                "authors": article.get("authors"),
+                "author_names": article.get(
+                    "author_names", []
+                ),
+                "doi": article.get("doi"),
                 "source_type": "pmc_abstract",
                 "discovery_method": discovery_method,
                 "page_label": None,

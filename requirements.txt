@@ -15,3 +15,5 @@ matplotlib
 jupyter
 sqlalchemy
 pyodbc
+fastapi
+uvicorn[standard]
