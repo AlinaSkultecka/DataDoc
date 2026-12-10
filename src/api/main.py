@@ -10,6 +10,10 @@ from src.api.routers.articles import (
 )
 
 
+from src.api.routers.ingestion import router as ingestion_router
+from src.api.routers.statistics import router as statistics_router
+
+
 def create_app() -> FastAPI:
     """Create and configure the DataDoc REST API."""
 
@@ -37,6 +41,8 @@ def create_app() -> FastAPI:
     # Register API routers.
     app.include_router(research_router)
     app.include_router(articles_router)
+    app.include_router(ingestion_router)
+    app.include_router(statistics_router)
 
     @app.get("/", tags=["Application"])
     def root() -> dict[str, str]:
