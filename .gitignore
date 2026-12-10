@@ -49,3 +49,5 @@ coverage.xml
 
 # Generated evaluation reports
 evaluation/results/*.json
+# Generated coverage report
+coverage.json
