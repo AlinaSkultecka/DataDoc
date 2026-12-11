@@ -7,20 +7,21 @@ export default defineConfig({
 
   resolve: {
     alias: {
-      "@": path.resolve(import.meta.dirname, "./src"),
+        "@": path.resolve(import.meta.dirname, "./src"),
+        "@tests": path.resolve(import.meta.dirname, "./tests"),
     },
-  },
+    },
 
   test: {
     environment: "jsdom",
 
     globals: false,
 
-    setupFiles: ["./src/test/setup.ts"],
+    setupFiles: ["./tests/setup.ts"],
 
     include: [
-      "src/**/*.test.ts",
-      "src/**/*.test.tsx",
+    "tests/unit/**/*.test.{ts,tsx}",
+    "tests/integration/**/*.test.{ts,tsx}",
     ],
 
     clearMocks: true,

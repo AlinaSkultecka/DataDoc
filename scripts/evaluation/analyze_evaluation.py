@@ -1,27 +1,23 @@
+
+import argparse
 import json
+
 from pathlib import Path
 
 
-from src.paths import BASE_DIR
-RESULTS_DIR = BASE_DIR / "evaluation" / "results"
-
-
-def analyze_evaluation() -> None:
-    """Identify missing articles in the latest baseline report."""
-
-    files = sorted(RESULTS_DIR.glob("baseline_*.json"))
-
-    if not files:
-        print("No baseline evaluation found.")
-        return
-
-    latest_file = files[-1]
+def analyze_evaluation(report_path: Path) -> None:
+    """Identify missing articles in a retrieval report."""
 
     report = json.loads(
-        latest_file.read_text(encoding="utf-8")
+        report_path.read_text(encoding="utf-8")
     )
 
-    print("Analyzing:", latest_file.name)
+    print("Analyzing:", report_path.name)
+    print("Strategy:", report["strategy"])
+    print("Namespace:", report["namespace"])
+    print("Top K:", report["summary"]["top_k"])
+
+    missing_questions = 0
 
     for result in report["results"]:
 
@@ -30,24 +26,54 @@ def analyze_evaluation() -> None:
 
         missing = expected - retrieved
 
-        if missing:
-            print("\n" + "=" * 70)
-            print("Question ID:", result["id"])
-            print("Question:", result["question"])
-            print("Expected articles:", sorted(expected))
-            print("Retrieved articles:", sorted(retrieved))
-            print("Missing articles:", sorted(missing))
+        if not missing:
+            continue
 
-            print("\nRetrieved chunks:")
+        missing_questions += 1
 
-            for rank, chunk in enumerate(
-                result["retrieved_chunks"], start=1
-            ):
-                print(f"\nRank: {rank}")
-                print("PMCID:", chunk["pmcid"])
-                print("Score:", chunk["score"])
-                print("Text:", chunk["text"][:500])
+        print("\n" + "=" * 70)
+        print("Question ID:", result["id"])
+        print("Question:", result["question"])
+        print("Expected articles:", sorted(expected))
+        print("Retrieved articles:", sorted(retrieved))
+        print("Missing articles:", sorted(missing))
+
+        print("\nRetrieved chunks:")
+
+        for rank, chunk in enumerate(
+            result["retrieved_chunks"],
+            start=1,
+        ):
+            print(f"\nRank: {rank}")
+            print("PMCID:", chunk["pmcid"])
+            print("Score:", chunk["score"])
+            print("Text:", chunk["text"][:500])
+
+    print("\n" + "=" * 70)
+    print("Questions with missing articles:", missing_questions)
+
+
+def main() -> None:
+    """Analyze a selected retrieval report."""
+
+    parser = argparse.ArgumentParser(
+        description="Analyze retrieval evaluation results"
+    )
+
+    parser.add_argument(
+        "--report",
+        type=Path,
+        required=True,
+        help="Path to a retrieval evaluation JSON report",
+    )
+
+    args = parser.parse_args()
+
+    if not args.report.is_file():
+        parser.error(f"Report not found: {args.report}")
+
+    analyze_evaluation(args.report)
 
 
 if __name__ == "__main__":
-    analyze_evaluation()
+    main()

@@ -1,5 +1,7 @@
-import json
+
 import argparse
+import json
+import re
 
 from pathlib import Path
 from statistics import mean
@@ -19,26 +21,37 @@ from src.evaluation.evaluation import (
     article_coverage,
 )
 
-
 from src.paths import BASE_DIR
+
 
 QUESTIONS_PATH = BASE_DIR / "evaluation" / "questions.json"
 RESULTS_DIR = BASE_DIR / "evaluation" / "results"
 
-TOP_K = 5
+DEFAULT_TOP_K = 5
+MAX_TOP_K = 50
 
 
 def evaluate_retrieval(
     strategy: str = "baseline",
     namespace: str | None = None,
+    top_k: int = DEFAULT_TOP_K,
 ) -> dict:
-    """Evaluate semantic retrieval against benchmark questions."""
+    """Evaluate retrieval against benchmark questions."""
 
+    # Use the configured application namespace by default.
     if namespace is None:
         namespace = get_pinecone_namespace()
 
-    if not namespace.strip():
+    namespace = namespace.strip()
+
+    if not namespace:
         raise ValueError("Namespace cannot be empty")
+
+    # Validate the requested retrieval depth.
+    if not 1 <= top_k <= MAX_TOP_K:
+        raise ValueError(
+            f"top_k must be between 1 and {MAX_TOP_K}"
+        )
 
     # Available retrieval strategies.
     strategies = {
@@ -46,7 +59,6 @@ def evaluate_retrieval(
         "diversified": diversified_search,
     }
 
-    # Validate the selected strategy.
     if strategy not in strategies:
         raise ValueError(f"Unknown strategy: {strategy}")
 
@@ -56,6 +68,12 @@ def evaluate_retrieval(
     questions = json.loads(
         QUESTIONS_PATH.read_text(encoding="utf-8")
     )
+
+    # Validate the benchmark before making API requests.
+    if not any(item["expected_pmcids"] for item in questions):
+        raise ValueError(
+            "Benchmark contains no answerable questions"
+        )
 
     results = []
 
@@ -69,7 +87,7 @@ def evaluate_retrieval(
 
         retrieved = search_function(
             query=item["question"],
-            top_k=TOP_K,
+            top_k=top_k,
             namespace=namespace,
         )
 
@@ -128,18 +146,12 @@ def evaluate_retrieval(
         if result["metrics"] is not None
     ]
 
-    # Ensure that the benchmark contains answerable questions.
-    if not answerable:
-        raise ValueError(
-            "Benchmark contains no answerable questions"
-        )
-
     # Calculate aggregated evaluation metrics.
     summary = {
         "total_questions": len(results),
         "answerable_questions": len(answerable),
         "unanswerable_questions": len(results) - len(answerable),
-        "top_k": TOP_K,
+        "top_k": top_k,
         "hit_rate_at_k": mean(
             r["metrics"]["hit_rate"] for r in answerable
         ),
@@ -154,7 +166,6 @@ def evaluate_retrieval(
         ),
     }
 
-    # Return the complete evaluation report.
     return {
         "evaluated_at": datetime.now(timezone.utc).isoformat(),
         "namespace": namespace,
@@ -167,10 +178,8 @@ def evaluate_retrieval(
 def save_results(report: dict) -> Path:
     """Save evaluation results without overwriting previous runs."""
 
-    # Create the results directory if necessary.
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Generate a unique timestamp.
     timestamp = datetime.now(timezone.utc).strftime(
         "%Y%m%d_%H%M%S_%f"
     )
@@ -178,11 +187,18 @@ def save_results(report: dict) -> Path:
     strategy = report["strategy"]
     namespace = report["namespace"]
 
-    output_path = (
-        RESULTS_DIR / f"{strategy}_{namespace}_{timestamp}.json"
+    # Make the namespace safe to use in a filename.
+    safe_namespace = re.sub(
+        r"[^a-zA-Z0-9_-]",
+        "_",
+        namespace,
     )
 
-    # Save the report as a JSON file.
+    output_path = (
+        RESULTS_DIR
+        / f"{strategy}_{safe_namespace}_{timestamp}.json"
+    )
+
     output_path.write_text(
         json.dumps(report, indent=4, ensure_ascii=False),
         encoding="utf-8",
@@ -191,9 +207,9 @@ def save_results(report: dict) -> Path:
     return output_path
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """Run retrieval evaluation from the command line."""
 
-    # Configure command-line arguments.
     parser = argparse.ArgumentParser(
         description="Evaluate DataDoc retrieval performance"
     )
@@ -207,26 +223,39 @@ if __name__ == "__main__":
 
     parser.add_argument(
         "--namespace",
-        choices=["datadoc-v2", "datadoc-v2-clean"],
         default=None,
-        help="Pinecone namespace to evaluate",
+        help="Pinecone namespace (defaults to application configuration)",
+    )
+
+    parser.add_argument(
+        "--top-k",
+        type=int,
+        default=DEFAULT_TOP_K,
+        help=f"Number of retrieved chunks (1-{MAX_TOP_K})",
     )
 
     args = parser.parse_args()
 
-    if args.namespace is None:
-        args.namespace = get_pinecone_namespace()
+    if not 1 <= args.top_k <= MAX_TOP_K:
+        parser.error(
+            f"--top-k must be between 1 and {MAX_TOP_K}"
+        )
 
-    if args.namespace not in {
-        "datadoc-v2",
-        "datadoc-v2-clean",
-    }:
-        parser.error("Invalid evaluation namespace")
+    namespace = args.namespace
+
+    if namespace is None:
+        namespace = get_pinecone_namespace()
+
+    namespace = namespace.strip()
+
+    if not namespace:
+        parser.error("Namespace cannot be empty")
 
     # Execute the selected evaluation strategy.
     report = evaluate_retrieval(
         strategy=args.strategy,
-        namespace=args.namespace,
+        namespace=namespace,
+        top_k=args.top_k,
     )
 
     # Save the evaluation report.
@@ -237,9 +266,14 @@ if __name__ == "__main__":
     print("EVALUATION SUMMARY")
     print("=" * 70)
 
-    print("Strategy:", args.strategy)
+    print("Strategy:", report["strategy"])
     print("Namespace:", report["namespace"])
+    print("Top K:", report["summary"]["top_k"])
 
     print(json.dumps(report["summary"], indent=4))
 
     print(f"\nResults saved to: {output_path}")
+
+
+if __name__ == "__main__":
+    main()

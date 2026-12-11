@@ -8,7 +8,7 @@ import {
 import { AppLayout } from "@/layouts/AppLayout";
 
 const ResearchPage = lazy(() => import("@/pages/ResearchPage").then(module => ({ default: module.ResearchPage })));
-const ArticlesPage = lazy(() => import("@/pages/ArticlesPage").then(module => ({ default: module.ArticlesPage })));
+const ArticlesPage = lazy(() => import("@/features/articles/ArticlesPage").then(module => ({ default: module.ArticlesPage })));
 const IngestionPage = lazy(() => import("@/pages/IngestionPage").then(module => ({ default: module.IngestionPage })));
 const EvaluationPage = lazy(() => import("@/pages/EvaluationPage").then(module => ({ default: module.EvaluationPage })));
 const SystemStatusPage = lazy(() => import("@/pages/SystemStatusPage").then(module => ({ default: module.SystemStatusPage })));

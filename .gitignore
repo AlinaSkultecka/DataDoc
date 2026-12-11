@@ -1,65 +1,105 @@
+
+# ==================================================
 # Environment variables and secrets
+# ==================================================
+
 .env
 .env.*
 !.env.example
 !frontend/.env.test
 
-# Virtual environments
+*.pem
+*.key
+*.pfx
+
+# ==================================================
+# Python environments and generated files
+# ==================================================
+
 .venv/
 venv/
-
-# Python cache
 __pycache__/
 *.py[cod]
+*.egg-info/
+build/
+dist/
 
-# Jupyter Notebook
-.ipynb_checkpoints/
+# ==================================================
+# Development tools
+# ==================================================
 
-# IDE settings
 .idea/
 .vscode/
+.ipynb_checkpoints/
 
 # Operating system files
 .DS_Store
 Thumbs.db
 
-# Testing and development caches
+# Development caches
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.hypothesis/
 
+# ==================================================
 # Logs
+# ==================================================
+
 logs/
 *.log
 
-# Downloaded and generated research data
+# ==================================================
+# Research data
+# ==================================================
+
 data/raw/
 data/processed/
 data/temp/
 data/registry.db
 data/**/*.pdf
 
-# Local SQL Server database files
+# Generated evaluation reports
+evaluation/results/*.json
+
+# Preserve historical evaluation evidence
+!evaluation/results/labels_baseline_llm.json
+!evaluation/results/labels_diversified_llm.json
+!evaluation/results/labels_clean_baseline_llm.json
+!evaluation/results/labels_clean_diversified_llm.json
+
+# ==================================================
+# SQL Server database files and backups
+# ==================================================
+
 *.mdf
 *.ldf
+*.bak
+*.trn
 
+# ==================================================
 # Backend testing and coverage
+# ==================================================
+
 .coverage
 .coverage.*
 htmlcov/
 coverage.xml
 coverage.json
 
-# Generated evaluation reports
-evaluation/results/*.json
-
+# ==================================================
 # Frontend dependencies and build output
+# ==================================================
+
 node_modules/
 frontend/dist/
 frontend/dist-ssr/
 *.tsbuildinfo
 
+# ==================================================
 # Frontend testing and coverage
+# ==================================================
+
 frontend/coverage/
 frontend/playwright-report/
 frontend/test-results/

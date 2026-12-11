@@ -101,6 +101,11 @@ def install_handlers(app):
         # Prevent browsers from guessing response content types.
         response.headers["X-Content-Type-Options"] = "nosniff"
 
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        if path.startswith("/health"):
+            response.headers["Cache-Control"] = "no-store"
+
         route = request.scope.get("route")
 
         logger.info(
