@@ -9,11 +9,16 @@ const baseUrl =
 export const apiClient = createClient<paths>({
   baseUrl: baseUrl.replace(/\/+$/, ""),
 
+  credentials: "include",
   headers: {
     Accept: "application/json",
   },
 
   // Resolve fetch at request time so MSW
   // can intercept requests during testing.
-  fetch: (request) => globalThis.fetch(request),
+  fetch: async (request) => {
+    const response = await globalThis.fetch(request);
+    if (response.status === 401) window.dispatchEvent(new Event("datadoc:unauthorized"));
+    return response;
+  },
 });

@@ -12,9 +12,17 @@ import { IngestionPage } from "@/pages/IngestionPage";
 import { EvaluationPage } from "@/pages/EvaluationPage";
 import { SystemStatusPage } from "@/pages/SystemStatusPage";
 
+import { AuthProvider } from "@/auth/AuthContext";
+import { ProtectedRoute } from "@/auth/ProtectedRoute";
+import { UsersPage } from "@/pages/UsersPage";
+import { LoginPage } from "@/pages/LoginPage";
+
 function App() {
   return (
+    <AuthProvider>
     <Routes>
+      <Route path="login" element={<LoginPage />} />
+      <Route element={<ProtectedRoute />}>
       <Route element={<AppLayout />}>
         <Route index element={<ResearchPage />} />
 
@@ -23,10 +31,10 @@ function App() {
           element={<ArticlesPage />}
         />
 
-        <Route
-          path="ingestion"
-          element={<IngestionPage />}
-        />
+        <Route element={<ProtectedRoute admin />}>
+          <Route path="users" element={<UsersPage />} />
+          <Route path="ingestion" element={<IngestionPage />} />
+        </Route>
 
         <Route
           path="evaluation"
@@ -43,7 +51,9 @@ function App() {
           element={<Navigate to="/" replace />}
         />
       </Route>
+      </Route>
     </Routes>
+    </AuthProvider>
   );
 }
 

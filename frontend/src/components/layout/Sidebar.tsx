@@ -1,4 +1,5 @@
 import {
+  Users,
   FileText,
   MessageSquare,
   Library,
@@ -14,7 +15,10 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useStatistics } from "@/hooks/useStatistics";
 
+import { useAuth } from "@/auth/AuthContext";
+
 const navigation = [
+  { label: "User management", path: "/users", icon: Users },
   {
     label: "Research assistant",
     path: "/",
@@ -51,6 +55,7 @@ export function Sidebar({
   open,
   onClose,
 }: SidebarProps) {
+  const { user } = useAuth();
   const {
     data: statistics,
     isPending,
@@ -125,7 +130,7 @@ export function Sidebar({
           </p>
 
           <div className="space-y-1">
-            {navigation.map((item) => {
+            {navigation.filter(item => !["/ingestion", "/users"].includes(item.path) || user?.role === "admin").map((item) => {
               const Icon = item.icon;
 
               return (

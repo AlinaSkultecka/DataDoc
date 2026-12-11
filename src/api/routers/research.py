@@ -1,6 +1,16 @@
+
+"""Authenticated scientific research endpoints."""
+
 import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+
+from src.api.dependencies.auth import (
+    get_current_user,
+    require_trusted_origin,
+)
+
+from src.api.schemas.health import ErrorResponse
 
 from src.api.schemas.research import (
     ResearchRequest,
@@ -18,6 +28,24 @@ logger = logging.getLogger(__name__)
 router = APIRouter(
     prefix="/api/v1/research",
     tags=["Research"],
+
+    # Security checks applied to all research endpoints.
+    dependencies=[
+        Depends(require_trusted_origin),
+        Depends(get_current_user),
+    ],
+
+    # Document security errors in OpenAPI.
+    responses={
+        401: {
+            "model": ErrorResponse,
+            "description": "Authentication required",
+        },
+        403: {
+            "model": ErrorResponse,
+            "description": "Request origin is not allowed",
+        },
+    },
 )
 
 
@@ -28,13 +56,14 @@ router = APIRouter(
     description=(
         "Generate an evidence-based scientific answer "
         "with citations, literature sources and "
-        "research workflow information."
+        "research workflow information. "
+        "Requires an authenticated user."
     ),
 )
 def research(
     request: ResearchRequest,
 ) -> ResearchResponse:
-    """Execute a scientific research question."""
+    """Execute an authenticated scientific research question."""
 
     try:
         return run_research(request.question)

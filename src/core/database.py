@@ -63,11 +63,3 @@ def test_connection() -> str:
         )
 
         return result.scalar_one()
-
-
-def initialize_database() -> None:
-    """Create all database tables defined in our models."""
-
-    from src.core.models import Base
-
-    Base.metadata.create_all(bind=get_engine())

@@ -3,9 +3,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from fastapi.testclient import TestClient
 
-from src.api.main import create_app
 
 from src.api.routers import articles as articles_router
 
@@ -15,7 +13,10 @@ from src.api.schemas.articles import (
 )
 
 
-client = TestClient(create_app())
+@pytest.fixture
+def client(authenticated_client):
+    """Use a valid mocked authentication session."""
+    return authenticated_client
 
 
 @pytest.fixture
@@ -42,7 +43,7 @@ def article():
     )
 
 
-def test_list_articles_endpoint(monkeypatch, article):
+def test_list_articles_endpoint(monkeypatch, article, client):
 
     service = Mock(
         return_value=ArticleListResponse(
@@ -71,7 +72,7 @@ def test_list_articles_endpoint(monkeypatch, article):
     )
 
 
-def test_article_query_parameters(monkeypatch):
+def test_article_query_parameters(monkeypatch, client):
 
     service = Mock(
         return_value=ArticleListResponse(
@@ -125,8 +126,7 @@ def test_article_query_parameters(monkeypatch):
 )
 def test_invalid_article_query(
     monkeypatch,
-    params,
-):
+    params, client):
 
     service = Mock()
 
@@ -148,8 +148,7 @@ def test_invalid_article_query(
 
 def test_article_details_endpoint(
     monkeypatch,
-    article,
-):
+    article, client):
 
     service = Mock(return_value=article)
 
@@ -170,7 +169,7 @@ def test_article_details_endpoint(
     service.assert_called_once_with("PMC100")
 
 
-def test_article_not_found(monkeypatch):
+def test_article_not_found(monkeypatch, client):
 
     monkeypatch.setattr(
         articles_router,
@@ -185,7 +184,7 @@ def test_article_not_found(monkeypatch):
     assert response.status_code == 404
 
 
-def test_invalid_pmcid(monkeypatch):
+def test_invalid_pmcid(monkeypatch, client):
 
     service = Mock()
 
@@ -204,7 +203,7 @@ def test_invalid_pmcid(monkeypatch):
     service.assert_not_called()
 
 
-def test_article_list_database_failure(monkeypatch):
+def test_article_list_database_failure(monkeypatch, client):
 
     monkeypatch.setattr(
         articles_router,
@@ -223,7 +222,7 @@ def test_article_list_database_failure(monkeypatch):
     assert "Sensitive database error" not in response.text
 
 
-def test_article_details_database_failure(monkeypatch):
+def test_article_details_database_failure(monkeypatch, client):
 
     monkeypatch.setattr(
         articles_router,

@@ -3,6 +3,10 @@ import { useLocation } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 
+import { useState } from "react";
+import { useAuth } from "@/auth/AuthContext";
+import { getErrorMessage } from "@/api/errors";
+
 const pageTitles: Record<string, string> = {
   "/": "Research assistant",
   "/articles": "Article library",
@@ -18,6 +22,13 @@ interface HeaderProps {
 export function Header({
   onMenuClick,
 }: HeaderProps) {
+  const { user, signOut } = useAuth();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function leave() {
+    setBusy(true); setError("");
+    try { await signOut(); } catch (e) { setError(getErrorMessage(e)); } finally { setBusy(false); }
+  }
   const { pathname } = useLocation();
 
   const pageTitle =
@@ -45,6 +56,11 @@ export function Header({
         <span className="font-medium">
           {pageTitle}
         </span>
+      </div>
+      <div className="ml-auto flex items-center gap-3">
+        <span className="hidden text-xs sm:inline">{user?.email} ({user?.role})</span>
+        {error && <span role="alert" className="text-xs text-destructive">{error}</span>}
+        <Button variant="outline" disabled={busy} onClick={leave}>Sign out</Button>
       </div>
     </header>
   );

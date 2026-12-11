@@ -16,3 +16,6 @@ sqlalchemy
 pyodbc
 fastapi
 uvicorn[standard]
+alembic
+argon2-cffi
+email-validator

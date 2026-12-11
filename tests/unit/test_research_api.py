@@ -1,10 +1,9 @@
+
+"""Tests for the scientific research API and research service."""
+
 from unittest.mock import Mock
 
 import pytest
-
-from fastapi.testclient import TestClient
-
-from src.api.main import create_app
 
 from src.api.routers import research as research_router
 
@@ -18,11 +17,16 @@ from src.api.services import research_service
 from src.agent.citations import validate_citations
 
 
-client = TestClient(create_app())
+@pytest.fixture
+def client(authenticated_client):
+    """Authenticated client for research endpoint tests."""
+
+    return authenticated_client
 
 
 @pytest.fixture
 def successful_response():
+    """Create a simulated successful research response."""
 
     return ResearchResponse(
         question="What is liver fibrosis?",
@@ -35,9 +39,15 @@ def successful_response():
     )
 
 
+# --------------------------------------------------
+# Research API endpoint tests
+# --------------------------------------------------
+
+
 def test_research_endpoint(
     monkeypatch,
     successful_response,
+    client,
 ):
 
     service = Mock(
@@ -82,6 +92,7 @@ def test_research_endpoint(
 def test_invalid_research_request(
     monkeypatch,
     payload,
+    client,
 ):
 
     service = Mock()
@@ -102,7 +113,10 @@ def test_invalid_research_request(
     service.assert_not_called()
 
 
-def test_research_endpoint_failure(monkeypatch):
+def test_research_endpoint_failure(
+    monkeypatch,
+    client,
+):
 
     monkeypatch.setattr(
         research_router,
@@ -124,6 +138,11 @@ def test_research_endpoint_failure(monkeypatch):
     assert response.status_code == 500
 
     assert "Internal provider error" not in response.text
+
+
+# --------------------------------------------------
+# Research service tests
+# --------------------------------------------------
 
 
 def test_research_service_success(monkeypatch):

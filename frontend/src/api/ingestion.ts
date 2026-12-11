@@ -20,16 +20,12 @@ export type BatchIngestionResponse =
 
 export async function ingestArticle(
   request: ArticleIngestionRequest,
-  apiKey: string,
 ) {
   const { data, error, response } =
     await apiClient.POST(
       "/api/v1/ingestion/article",
       {
         body: request,
-        headers: {
-          "X-API-Key": apiKey,
-        },
       },
     );
 
@@ -42,16 +38,12 @@ export async function ingestArticle(
 
 export async function ingestBatch(
   request: BatchIngestionRequest,
-  apiKey: string,
 ) {
   const { data, error, response } =
     await apiClient.POST(
       "/api/v1/ingestion/batch",
       {
         body: request,
-        headers: {
-          "X-API-Key": apiKey,
-        },
       },
     );
 
@@ -64,16 +56,12 @@ export async function ingestBatch(
 
 export async function ingestTopic(
   request: TopicIngestionRequest,
-  apiKey: string,
 ) {
   const { data, error, response } =
     await apiClient.POST(
       "/api/v1/ingestion/topic",
       {
         body: request,
-        headers: {
-          "X-API-Key": apiKey,
-        },
       },
     );
 

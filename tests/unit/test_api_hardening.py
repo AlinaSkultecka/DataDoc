@@ -4,13 +4,17 @@ from fastapi.testclient import TestClient
 from src.api.main import create_app
 from src.api.routers import health, ingestion
 
-@pytest.mark.parametrize("key,header,status", [("",None,503),("x"*32,None,401),("x"*32,"wrong",401)])
-def test_protection(monkeypatch,key,header,status):
-    monkeypatch.setenv("INGESTION_API_KEY",key)
+@pytest.mark.parametrize("fixture,origin,expected", [
+    ("anonymous_client", "http://127.0.0.1:5173", 401),
+    ("authenticated_client", "http://127.0.0.1:5173", 403),
+    ("admin_client", "https://untrusted.example", 403),
+])
+def test_protection(monkeypatch, request, fixture, origin, expected):
     service = Mock()
-    monkeypatch.setattr(ingestion,"ingest_single",service)
-    response = TestClient(create_app()).post("/api/v1/ingestion/article",json={"pmcid":"PMC1"},headers={"X-API-Key":header} if header else {})
-    assert response.status_code == status
+    monkeypatch.setattr(ingestion, "ingest_single", service)
+    client = request.getfixturevalue(fixture)
+    response = client.post("/api/v1/ingestion/article", json={"pmcid":"PMC1"}, headers={"Origin":origin})
+    assert response.status_code == expected
     service.assert_not_called()
 
 @pytest.mark.parametrize("failed", [False,True])
@@ -30,10 +34,22 @@ def test_cors_and_request_id(monkeypatch):
     assert len(response.headers["X-Request-ID"]) == 32
     assert response.json() == {"status":"alive"}
 
-def test_validation_does_not_echo_input():
-    response = TestClient(create_app()).post("/api/v1/research",json={"question":{"secret":"private"}})
+
+def test_validation_does_not_echo_input(
+    authenticated_client,
+):
+    response = authenticated_client.post(
+        "/api/v1/research",
+        json={
+            "question": {
+                "secret": "private",
+            },
+        },
+    )
+
     assert response.status_code == 422
     assert "private" not in response.text
+
 
 def test_unhandled_error():
     app = create_app()

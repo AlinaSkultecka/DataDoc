@@ -22,7 +22,7 @@ import { server } from "@/test/mocks/server";
 import { API_URL } from "@/test/mocks/handlers";
 
 import {
-  TEST_API_KEY,
+
   TEST_NAMESPACE,
   indexedIngestion,
   skippedIngestion,
@@ -52,7 +52,7 @@ describe("Single article ingestion API", () => {
 
     const result = await ingestArticle(
       { pmcid: "PMC123456" },
-      TEST_API_KEY,
+
     );
 
     expect(result).toEqual(indexedIngestion);
@@ -75,7 +75,7 @@ describe("Single article ingestion API", () => {
 
     await ingestArticle(
       { pmcid: "PMC123456" },
-      TEST_API_KEY,
+
     );
 
     expect(receivedBody).toEqual({
@@ -83,7 +83,7 @@ describe("Single article ingestion API", () => {
     });
   });
 
-  it("sends the API key in the request header", async () => {
+  it("does not send an API key in the request header", async () => {
     let receivedApiKey: string | null = null;
 
     server.use(
@@ -99,10 +99,10 @@ describe("Single article ingestion API", () => {
 
     await ingestArticle(
       { pmcid: "PMC123456" },
-      TEST_API_KEY,
+
     );
 
-    expect(receivedApiKey).toBe(TEST_API_KEY);
+    expect(receivedApiKey).toBeNull();
   });
 
   it("handles an already indexed publication", async () => {
@@ -116,7 +116,7 @@ describe("Single article ingestion API", () => {
 
     const result = await ingestArticle(
       { pmcid: "PMC654321" },
-      TEST_API_KEY,
+
     );
 
     expect(result.status).toBe("skipped");
@@ -134,7 +134,7 @@ describe("Single article ingestion API", () => {
 
     const result = await ingestArticle(
       { pmcid: "PMC999999" },
-      TEST_API_KEY,
+
     );
 
     expect(result.status).toBe("failed");
@@ -155,7 +155,7 @@ describe("Single article ingestion API", () => {
 
     const result = await ingestArticle(
       { pmcid: "PMC123456" },
-      TEST_API_KEY,
+
     );
 
     expect(result.namespace).toBe(
@@ -164,7 +164,7 @@ describe("Single article ingestion API", () => {
   });
 
   it.each([
-    [401, "Invalid or missing API key."],
+    [401, "Authentication required."],
     [409, "Ingestion is already running."],
     [422, "Invalid PMCID."],
     [500, "Internal server error."],
@@ -185,7 +185,7 @@ describe("Single article ingestion API", () => {
       await expect(
         ingestArticle(
           { pmcid: "PMC123456" },
-          TEST_API_KEY,
+
         ),
       ).rejects.toMatchObject({
         name: "ApiError",
@@ -216,7 +216,7 @@ describe("Single article ingestion API", () => {
     await expect(
       ingestArticle(
         { pmcid: "PMC123456" },
-        TEST_API_KEY,
+
       ),
     ).rejects.toMatchObject({
       status: 500,
@@ -234,7 +234,7 @@ describe("Single article ingestion API", () => {
     await expect(
       ingestArticle(
         { pmcid: "PMC123456" },
-        TEST_API_KEY,
+
       ),
     ).rejects.toThrow();
   });
@@ -254,7 +254,7 @@ describe("Batch ingestion API", () => {
       {
         pmcids: ["PMC123456"],
       },
-      TEST_API_KEY,
+
     );
 
     expect(result).toEqual(successfulBatch);
@@ -281,7 +281,7 @@ describe("Batch ingestion API", () => {
 
     await ingestBatch(
       { pmcids },
-      TEST_API_KEY,
+
     );
 
     expect(receivedBody).toEqual({
@@ -289,7 +289,7 @@ describe("Batch ingestion API", () => {
     });
   });
 
-  it("sends the API key for batch ingestion", async () => {
+  it("does not send an API key for batch ingestion", async () => {
     let receivedApiKey: string | null = null;
 
     server.use(
@@ -307,10 +307,10 @@ describe("Batch ingestion API", () => {
       {
         pmcids: ["PMC123456"],
       },
-      TEST_API_KEY,
+
     );
 
-    expect(receivedApiKey).toBe(TEST_API_KEY);
+    expect(receivedApiKey).toBeNull();
   });
 
   it("handles mixed batch results", async () => {
@@ -328,7 +328,7 @@ describe("Batch ingestion API", () => {
           "PMC999999",
         ],
       },
-      TEST_API_KEY,
+
     );
 
     expect(result.total).toBe(3);
@@ -354,7 +354,7 @@ describe("Batch ingestion API", () => {
           "PMC999999",
         ],
       },
-      TEST_API_KEY,
+
     );
 
     expect(result.articles).toEqual([
@@ -369,7 +369,7 @@ describe("Batch ingestion API", () => {
       http.post(BATCH_URL, () => {
         return HttpResponse.json(
           {
-            detail: "Invalid or missing API key.",
+            detail: "Authentication required.",
           },
           {
             status: 401,
@@ -383,7 +383,6 @@ describe("Batch ingestion API", () => {
         {
           pmcids: ["PMC123456"],
         },
-        "invalid-key",
       ),
     ).rejects.toMatchObject({
       status: 401,
@@ -409,7 +408,7 @@ describe("Batch ingestion API", () => {
         {
           pmcids: ["PMC123456"],
         },
-        TEST_API_KEY,
+
       ),
     ).rejects.toBeInstanceOf(ApiError);
   });
@@ -426,7 +425,7 @@ describe("Batch ingestion API", () => {
         {
           pmcids: ["PMC123456"],
         },
-        TEST_API_KEY,
+
       ),
     ).rejects.toThrow();
   });
@@ -449,7 +448,7 @@ describe("Topic ingestion API", () => {
 
     const result = await ingestTopic(
       topicRequest,
-      TEST_API_KEY,
+
     );
 
     expect(result).toEqual(successfulBatch);
@@ -470,7 +469,7 @@ describe("Topic ingestion API", () => {
 
     await ingestTopic(
       topicRequest,
-      TEST_API_KEY,
+
     );
 
     expect(receivedBody).toEqual({
@@ -479,7 +478,7 @@ describe("Topic ingestion API", () => {
     });
   });
 
-  it("sends the API key for topic ingestion", async () => {
+  it("does not send an API key for topic ingestion", async () => {
     let receivedApiKey: string | null = null;
 
     server.use(
@@ -495,10 +494,10 @@ describe("Topic ingestion API", () => {
 
     await ingestTopic(
       topicRequest,
-      TEST_API_KEY,
+
     );
 
-    expect(receivedApiKey).toBe(TEST_API_KEY);
+    expect(receivedApiKey).toBeNull();
   });
 
   it("handles a topic with no matching publications", async () => {
@@ -518,7 +517,7 @@ describe("Topic ingestion API", () => {
 
     const result = await ingestTopic(
       topicRequest,
-      TEST_API_KEY,
+
     );
 
     expect(result.total).toBe(0);
@@ -542,7 +541,7 @@ describe("Topic ingestion API", () => {
     await expect(
       ingestTopic(
         topicRequest,
-        TEST_API_KEY,
+
       ),
     ).rejects.toMatchObject({
       status: 502,
@@ -567,7 +566,7 @@ describe("Topic ingestion API", () => {
     await expect(
       ingestTopic(
         topicRequest,
-        TEST_API_KEY,
+
       ),
     ).rejects.toMatchObject({
       status: 503,
@@ -584,7 +583,7 @@ describe("Topic ingestion API", () => {
     await expect(
       ingestTopic(
         topicRequest,
-        TEST_API_KEY,
+
       ),
     ).rejects.toThrow();
   });

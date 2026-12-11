@@ -1,8 +1,10 @@
 import logging
 import re
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
+from src.api.dependencies.auth import get_current_user
+from src.api.schemas.health import ErrorResponse
 from src.api.schemas.articles import (
     ArticleStatus,
     ArticleResponse,
@@ -21,6 +23,13 @@ logger = logging.getLogger(__name__)
 router = APIRouter(
     prefix="/api/v1/articles",
     tags=["Articles"],
+    dependencies=[Depends(get_current_user)],
+    responses={
+        401: {
+            "model": ErrorResponse,
+            "description": "Authentication required",
+        },
+    },
 )
 
 
