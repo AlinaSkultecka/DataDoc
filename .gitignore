@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+!frontend/.env.test
 
 # Virtual environments
 .venv/
@@ -28,6 +29,7 @@ Thumbs.db
 .ruff_cache/
 
 # Logs
+logs/
 *.log
 
 # Downloaded and generated research data
@@ -35,27 +37,29 @@ data/raw/
 data/processed/
 data/temp/
 data/registry.db
-
-# PDF files
 data/**/*.pdf
 
+# Local SQL Server database files
+*.mdf
+*.ldf
 
-# Testing and coverage
-.pytest_cache/
+# Backend testing and coverage
 .coverage
 .coverage.*
 htmlcov/
 coverage.xml
+coverage.json
 
 # Generated evaluation reports
 evaluation/results/*.json
-# Generated coverage report
-coverage.json
 
 # Frontend dependencies and build output
 node_modules/
 frontend/dist/
+frontend/dist-ssr/
 *.tsbuildinfo
 
-# Non-secret frontend testing configuration
-!frontend/.env.test
+# Frontend testing and coverage
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
