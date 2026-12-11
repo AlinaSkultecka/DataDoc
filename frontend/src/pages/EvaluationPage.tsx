@@ -1,31 +1,11 @@
-import { ChartNoAxesCombined } from "lucide-react";
-
+import { snapshot } from "@/data/retrievalSnapshot";
+const percent = (n: number) => `${(n * 100).toFixed(2)}%`;
 export function EvaluationPage() {
-  return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          Retrieval evaluation
-        </h1>
-
-        <p className="mt-2 text-muted-foreground">
-          Explore historical retrieval performance
-          and compare retrieval strategies.
-        </p>
-      </header>
-
-      <section className="flex min-h-64 flex-col items-center justify-center rounded-xl border bg-card p-8 text-center">
-        <ChartNoAxesCombined className="mb-4 size-10 text-citation" />
-
-        <h2 className="text-lg font-semibold">
-          RAG evaluation results
-        </h2>
-
-        <p className="mt-2 text-sm text-muted-foreground">
-          Historical semantic and diversified
-          retrieval benchmarks.
-        </p>
-      </section>
-    </div>
-  );
+  const s = snapshot.summary;
+  return <div className="space-y-6"><header><h1 className="text-3xl font-semibold">Retrieval evaluation</h1><p className="text-muted-foreground">Historical benchmark — not a live evaluation.</p></header>
+    <section className="rounded-xl border bg-card p-5 space-y-2"><h2 className="font-semibold">Benchmark context</h2><p>Namespace: {snapshot.namespace}</p><p>Baseline run: {new Date(snapshot.evaluatedAt).toLocaleString()}</p><p>{s.total_questions} questions · {s.answerable_questions} answerable · {s.unanswerable_questions} unanswerable · top {s.top_k} chunks</p><p className="text-sm text-muted-foreground">The corpus may have changed since this run. These results do not measure current answer accuracy.</p></section>
+    <section className="space-y-3"><h2 className="text-xl font-semibold">Baseline retrieval metrics</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{[["Hit rate @ 5",percent(s.hit_rate_at_k)],["MRR @ 5",s.mrr_at_k.toFixed(3)],["Article coverage",percent(s.mean_article_coverage)],["Mean latency",`${s.average_latency_seconds.toFixed(3)} s`]].map(([label,value]) => <div key={label} className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">{label}</p><p className="text-2xl font-semibold">{value}</p></div>)}</div><p className="text-sm text-muted-foreground">Diversified hit rate, MRR, coverage and latency are not displayed because its raw benchmark report was not available in this export.</p></section>
+    <section className="rounded-xl border bg-card p-5 space-y-5"><h2 className="text-xl font-semibold">Chunk relevance comparison</h2><p className="text-sm text-muted-foreground">LLM-assisted labels; partial evidence accepted; human verification pending. Unanswerable questions excluded from relevance precision.</p>{snapshot.labels.map(row => <div key={row.strategy} className="space-y-2"><div className="flex justify-between"><span className="capitalize">{row.strategy}</span><span>{row.relevant}/{row.chunks} · {percent(row.relevant/row.chunks)}</span></div><div className="h-3 rounded-full bg-muted" role="meter" aria-label={`${row.strategy} labeled relevance`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={row.relevant/row.chunks*100}><div className="h-full rounded-full bg-primary" style={{width:percent(row.relevant/row.chunks)}}/></div><p className="text-xs text-muted-foreground">Bibliography chunks: {row.bibliography}/{row.allChunks} (all questions) · Run: {new Date(row.evaluatedAt).toLocaleString()}</p></div>)}</section>
+    <section className="rounded-xl border bg-card p-5 space-y-2"><h2 className="font-semibold">Metric definitions</h2><p>Hit rate: proportion of answerable questions with an expected article retrieved.</p><p>MRR: mean reciprocal rank of the first expected article.</p><p>Article coverage: fraction of expected articles retrieved, averaged over answerable questions.</p><p>Chunk relevance: fraction of retrieved chunks labeled relevant; not independently verified.</p></section>
+  </div>;
 }

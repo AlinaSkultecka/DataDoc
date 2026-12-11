@@ -1,31 +1,16 @@
-import { Activity } from "lucide-react";
-
+import { useQuery } from "@tanstack/react-query";
+import { getLiveness, getReadiness } from "@/api/health";
+import { getStatistics } from "@/api/statistics";
+import { getErrorMessage } from "@/api/errors";
 export function SystemStatusPage() {
-  return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          System status
-        </h1>
-
-        <p className="mt-2 text-muted-foreground">
-          Monitor backend services and scientific
-          knowledge pool statistics.
-        </p>
-      </header>
-
-      <section className="flex min-h-64 flex-col items-center justify-center rounded-xl border bg-card p-8 text-center">
-        <Activity className="mb-4 size-10 text-citation" />
-
-        <h2 className="text-lg font-semibold">
-          Backend health
-        </h2>
-
-        <p className="mt-2 text-sm text-muted-foreground">
-          API availability, database connectivity
-          and vector storage statistics.
-        </p>
-      </section>
-    </div>
-  );
+  const live = useQuery({queryKey:["health","live"], queryFn:getLiveness, retry:false, refetchInterval:30000});
+  const ready = useQuery({queryKey:["health","ready"], queryFn:getReadiness, retry:false, refetchInterval:30000});
+  const stats = useQuery({queryKey:["statistics"], queryFn:getStatistics, retry:false, refetchInterval:30000});
+  const data = stats.data;
+  const busy = live.isFetching || ready.isFetching || stats.isFetching;
+  return <div className="space-y-6">
+    <header className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-3xl font-semibold">System status</h1><p className="text-muted-foreground">Live service checks · refresh every 30 seconds while visible.</p></div><button className="rounded-md border px-4 py-2" disabled={busy} onClick={() => {void live.refetch(); void ready.refetch(); void stats.refetch();}}>{busy ? "Refreshing…" : "Refresh"}</button></header>
+    <div className="grid gap-4 md:grid-cols-2"><section className="rounded-xl border bg-card p-5"><h2 className="font-semibold">API liveness</h2><p className="mt-2 text-xl">{live.isError ? "Check failed" : live.data?.status ?? "Checking…"}</p>{live.isError && <p role="alert">{getErrorMessage(live.error)}</p>}</section><section className="rounded-xl border bg-card p-5"><h2 className="font-semibold">Service readiness</h2><p className="mt-2 text-xl">{ready.isError ? "Check failed" : ready.data?.status ?? "Checking…"}</p>{ready.isError ? <p role="alert">{getErrorMessage(ready.error)}</p> : Object.entries(ready.data?.checks ?? {}).map(([name,status]) => <div key={name} className="flex justify-between border-t py-2"><span>{name}</span><span className={status === "ready" ? "text-emerald-500" : "text-red-500"}>{status}</span></div>)}</section></div>
+    <section className="space-y-4"><h2 className="text-xl font-semibold">Knowledge pool</h2>{stats.isError ? <p role="alert">{getErrorMessage(stats.error)}</p> : !data ? <p role="status">Loading statistics…</p> : <><p className="break-all text-sm text-muted-foreground">Active namespace: {data.namespace}</p><div className="grid gap-3 sm:grid-cols-3">{[["Registered articles",data.total_articles],["Registered chunks",data.registered_chunks],["Pinecone vectors",data.pinecone_vectors ?? "Unavailable"]].map(([label,value]) => <div key={label} className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">{label}</p><p className="text-2xl font-semibold">{value}</p></div>)}</div><div className="rounded-xl border bg-card p-5"><h3 className="font-semibold">Vector consistency</h3><p>{data.vector_count_matches == null ? "Unknown — vector count unavailable" : data.vector_count_matches ? "Counts match" : "Counts differ — investigate indexing"}</p><p className="text-xs text-muted-foreground">Matching counts do not prove that vector contents are identical.</p></div><div className="rounded-xl border bg-card p-5"><h3 className="font-semibold">Article status (all namespaces)</h3>{Object.entries(data.articles_by_status).map(([status,count]) => <div key={status} className="flex justify-between border-t py-2"><span>{status}</span><span>{count}</span></div>)}</div><p className="text-xs text-muted-foreground">Statistics received: {new Date(stats.dataUpdatedAt).toLocaleString()}</p></>}</section>
+  </div>;
 }
