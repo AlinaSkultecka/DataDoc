@@ -56,3 +56,6 @@ coverage.json
 node_modules/
 frontend/dist/
 *.tsbuildinfo
+
+# Non-secret frontend testing configuration
+!frontend/.env.test

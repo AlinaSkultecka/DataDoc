@@ -12,4 +12,8 @@ export const apiClient = createClient<paths>({
   headers: {
     Accept: "application/json",
   },
+
+  // Resolve fetch at request time so MSW
+  // can intercept requests during testing.
+  fetch: (request) => globalThis.fetch(request),
 });

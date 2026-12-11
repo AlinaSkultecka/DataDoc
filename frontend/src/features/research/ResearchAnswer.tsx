@@ -4,29 +4,35 @@ import {
   AlertTriangle,
 } from "lucide-react";
 
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-
 import type { ResearchResponse } from "@/api/research";
+
+import {
+  CitationMarkdown,
+} from "@/features/research/CitationMarkdown";
 
 interface ResearchAnswerProps {
   result: ResearchResponse;
+  onCitationClick: (citationId: string) => void;
 }
 
 export function ResearchAnswer({
   result,
+  onCitationClick,
 }: ResearchAnswerProps) {
   const sources = result.literature_sources ?? [];
 
-  const passageCount = sources.reduce(
-    (total, source) =>
-      total + (source.supporting_passages?.length ?? 0),
-    0,
+  const passages = sources.flatMap(
+    (source) => source.supporting_passages ?? [],
   );
+
+  const citationIds = [
+    ...new Set(
+      passages.map((passage) => passage.source_id),
+    ),
+  ];
 
   return (
     <section className="space-y-6 rounded-xl border bg-card p-6 md:p-8">
-      {/* Answer heading */}
       <div className="flex items-center gap-3">
         <BookOpen className="size-6 text-citation" />
 
@@ -35,7 +41,6 @@ export function ResearchAnswer({
         </h2>
       </div>
 
-      {/* Original question */}
       <div className="rounded-lg border bg-background p-4">
         <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
           Research question
@@ -46,7 +51,6 @@ export function ResearchAnswer({
         </p>
       </div>
 
-      {/* Evidence assessment */}
       {result.evidence_sufficient ? (
         <div className="flex items-center gap-2 rounded-lg border border-success/20 bg-success/10 p-3 text-sm text-success">
           <CheckCircle className="size-4 shrink-0" />
@@ -61,14 +65,12 @@ export function ResearchAnswer({
         </div>
       )}
 
-      {/* Scientific answer */}
-      <div className="research-markdown">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>
-          {result.answer}
-        </ReactMarkdown>
-      </div>
+      <CitationMarkdown
+        answer={result.answer}
+        citationIds={citationIds}
+        onCitationClick={onCitationClick}
+      />
 
-      {/* Literature summary */}
       <div className="flex flex-wrap gap-x-4 gap-y-2 border-t pt-4 text-xs text-muted-foreground">
         <span>
           {sources.length} scientific{" "}
@@ -78,12 +80,19 @@ export function ResearchAnswer({
         </span>
 
         <span>
-          {passageCount} supporting{" "}
-          {passageCount === 1
+          {passages.length} supporting{" "}
+          {passages.length === 1
             ? "passage"
             : "passages"}
         </span>
       </div>
+
+      {citationIds.length > 0 && (
+        <p className="text-xs text-muted-foreground">
+          Select a citation in the answer to inspect
+          its supporting scientific evidence.
+        </p>
+      )}
 
       <p className="text-xs leading-relaxed text-muted-foreground">
         DataDoc generates research summaries from

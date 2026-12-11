@@ -1,4 +1,9 @@
 import {
+  useEffect,
+  useState,
+} from "react";
+
+import {
   Database,
   Globe,
   ShieldCheck,
@@ -35,6 +40,10 @@ import {
   ResearchWarnings,
 } from "@/features/research/ResearchWarnings";
 
+import {
+  LiteratureReferences,
+} from "@/features/research/LiteratureReferences";
+
 const capabilities = [
   {
     icon: Database,
@@ -65,14 +74,76 @@ const capabilities = [
 export function ResearchPage() {
   const research = useResearch();
 
+  const [expandedIds, setExpandedIds] =
+    useState<string[]>([]);
+
+  const [activeCitation, setActiveCitation] =
+    useState<string | null>(null);
+
+  const [scrollRequest, setScrollRequest] =
+    useState(0);
+
+  useEffect(() => {
+    if (!activeCitation) {
+      return;
+    }
+
+    const element = document.getElementById(
+      `citation-${activeCitation}`,
+    );
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    element?.scrollIntoView({
+      behavior: reducedMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  }, [activeCitation, scrollRequest]);
+
+  function resetCitations() {
+    setExpandedIds([]);
+    setActiveCitation(null);
+  }
+
   function handleResearch(question: string) {
     if (research.isPending) {
       return;
     }
 
+    resetCitations();
+
     research.mutate({
       question,
     });
+  }
+
+  function handleCitationClick(citationId: string) {
+    setExpandedIds((current) =>
+      current.includes(citationId)
+        ? current
+        : [...current, citationId],
+    );
+
+    setActiveCitation(citationId);
+
+    setScrollRequest((current) => current + 1);
+  }
+
+  function handleTogglePassage(citationId: string) {
+    setExpandedIds((current) =>
+      current.includes(citationId)
+        ? current.filter((id) => id !== citationId)
+        : [...current, citationId],
+    );
+
+    setActiveCitation(null);
+  }
+
+  function handleClearResult() {
+    resetCitations();
+    research.reset();
   }
 
   const showCapabilities =
@@ -82,7 +153,6 @@ export function ResearchPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
-      {/* Page heading */}
       <header>
         <h1 className="text-3xl font-semibold tracking-tight">
           Scientific research
@@ -94,18 +164,15 @@ export function ResearchPage() {
         </p>
       </header>
 
-      {/* Research input */}
       <ResearchForm
         onSubmit={handleResearch}
         isPending={research.isPending}
       />
 
-      {/* Loading state */}
       {research.isPending && (
         <ResearchLoading />
       )}
 
-      {/* Error state */}
       {research.isError && (
         <section
           role="alert"
@@ -134,22 +201,31 @@ export function ResearchPage() {
           <Button
             variant="outline"
             type="button"
-            onClick={() => research.reset()}
+            onClick={handleClearResult}
           >
             Dismiss error
           </Button>
         </section>
       )}
 
-      {/* Completed research */}
       {research.data && !research.isPending && (
-        <div className="space-y-6">
+        <div className="space-y-8">
           <ResearchWarnings
             warnings={research.data.warnings ?? []}
           />
 
           <ResearchAnswer
             result={research.data}
+            onCitationClick={handleCitationClick}
+          />
+
+          <LiteratureReferences
+            sources={
+              research.data.literature_sources ?? []
+            }
+            expandedIds={expandedIds}
+            activeCitation={activeCitation}
+            onTogglePassage={handleTogglePassage}
           />
 
           <ResearchTrace
@@ -160,7 +236,7 @@ export function ResearchPage() {
             <Button
               variant="outline"
               type="button"
-              onClick={() => research.reset()}
+              onClick={handleClearResult}
             >
               Clear research result
             </Button>
@@ -168,7 +244,6 @@ export function ResearchPage() {
         </div>
       )}
 
-      {/* Initial empty state */}
       {showCapabilities && (
         <section>
           <h2 className="mb-4 text-xs font-medium uppercase tracking-wider text-muted-foreground">
