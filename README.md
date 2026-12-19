@@ -44,7 +44,7 @@ SQL Server is the publication registry and application database. Pinecone stores
 
 | Layer | Technologies |
 | --- | --- |
-| Frontend | React, TypeScript, Vite, Tailwind CSS, TanStack Query |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, shadcn/ui, TanStack Query, React Router, Lucide React |
 | Backend | Python, FastAPI, Pydantic |
 | Agent orchestration | LangGraph, LangChain |
 | Language models and embeddings | OpenAI |
@@ -75,7 +75,7 @@ DataDoc/
 ├── migrations/         # Alembic database migrations
 ├── scripts/            # Bulk ingestion and operator utilities
 ├── tests/              # Backend unit and integration tests
-├── setup/              # Setup and deployment guidance
+├── docs/               # Project documentation
 ├── .env.example
 ├── alembic.ini
 ├── pyproject.toml
@@ -111,7 +111,7 @@ python -m pip install -r requirements-dev.txt
 ### 2. Configure environment variables
 
 ```powershell
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
 Edit `.env` with your own credentials and settings. Do not overwrite an existing working `.env` file.
@@ -164,11 +164,13 @@ Open a second terminal:
 ```powershell
 cd frontend
 npm ci
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
 Ensure `VITE_API_BASE_URL=http://127.0.0.1:8000` in the frontend `.env`. Open http://127.0.0.1:5173 and sign in. Use the same hostname consistently for local authentication and trusted-origin configuration.
+
+For frontend structure, styling and development instructions, see [Frontend README](frontend/README.md).
 
 ## Building the knowledge base
 
@@ -195,7 +197,7 @@ The bulk ingestion script is designed to seed the knowledge base independently o
 | MASLD and cardiovascular disease | 30 |
 | **Total** | **150** |
 
-Once `scripts/build_knowledge_base.py` is present, run a small test from the repository root:
+To test bulk ingestion with a small request, run from the repository root:
 
 ```powershell
 python -m scripts.build_knowledge_base --per-topic 1
@@ -245,6 +247,26 @@ python -m evaluation.evaluate_retrieval --strategy diversified
 
 Evaluation results are written to `evaluation/results/`. Historical results should not be treated as measurements of a newly rebuilt knowledge base; run evaluation again after changing the corpus.
 
+### Historical retrieval benchmark
+
+The benchmark recorded on 9 December 2026 used 15 questions (13 answerable and 2 unanswerable) and retrieved five chunks per question. The following baseline metrics apply to the answerable questions.
+
+| Metric | Result |
+| --- | ---: |
+| Hit rate @ 5 | 100.00% |
+| MRR @ 5 | 1.000 |
+| Article coverage | 92.31% |
+| Mean retrieval latency | 1.029 s |
+
+| Retrieval strategy | Relevant chunks | Chunk relevance |
+| --- | ---: | ---: |
+| Baseline semantic | 41 / 65 | 63.08% |
+| Diversified | 34 / 65 | 52.31% |
+
+Relevance labels were LLM-assisted and require human verification. Latency excludes answer generation. These historical retrieval results do not measure generated answer accuracy or guarantee performance on the current corpus.
+
+### Automated tests
+
 Run backend tests from the repository root:
 
 ```powershell
@@ -263,7 +285,7 @@ Browser end-to-end tests are available through `npm run test:e2e` after installi
 
 ## Security and responsible use
 
-DataDoc includes authentication, role-based access, session management, trusted-origin checks and API hardening. Local development settings are not production security settings. Review the guidance in `setup/` before deployment.
+DataDoc includes authentication, role-based access, session management, trusted-origin checks and API hardening. Local development settings are not production security settings. Review the project documentation in `docs/` and validate production configuration before deployment.
 
 Automated literature retrieval uses PMC's Open Access Cloud Service. Respect article-specific licenses, attribution requirements and provider request limits. The initial bulk script is designed to select CC BY and CC0 publications with available PDFs. Open access does not automatically mean unrestricted reuse.
 
@@ -271,14 +293,28 @@ DataDoc is a research and educational tool, not a clinical decision-support syst
 
 ## Current status and roadmap
 
-The core ingestion pipeline has been verified with a live test: two PMC publications were successfully indexed, producing 105 chunks with no reported failures. The larger initial corpus is being built; its final size and retrieval quality have not yet been verified.
+The project includes a reorganized Python backend, a React frontend with modular CSS, centralized retrieval evaluation, authentication and administrative workflows.
 
-Next steps:
+### Knowledge base snapshot
 
-- Complete and verify the initial scientific knowledge base.
-- Evaluate retrieval and citation quality on the expanded corpus.
-- Improve bulk ingestion retries, rate limiting and resumability.
-- Continue refining the research interface and operational monitoring.
+The latest recorded ingestion snapshot for the `datadoc-v2-clean` namespace contains:
+
+| Metric | Count |
+| --- | ---: |
+| Registered publications | 164 |
+| Successfully indexed publications | 158 |
+| Failed publications | 6 |
+| Indexed chunks | 9,428 |
+| Pinecone vectors | 9,428 |
+
+These are recorded development results, not live database statistics. Failed publications are included in the registry total but not in the successfully indexed total.
+
+### Remaining improvements
+
+- Investigate failed ingestion attempts and improve retry and resume behavior.
+- Repeat retrieval evaluation after corpus changes.
+- Manually verify relevance labels and evaluate generated answer and citation quality.
+- Validate browser end-to-end workflows after frontend changes.
 - Prepare and validate production deployment configuration.
 
 ## References
