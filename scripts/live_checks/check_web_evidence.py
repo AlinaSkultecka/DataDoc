@@ -1,8 +1,8 @@
-from src.agent.external_research import search_web_articles
+from backend.agent.external_research import search_web_articles
 
-from src.agent.tools import format_evidence
+from backend.agent.tools import format_evidence
 
-from src.agent.citations import validate_citations
+from backend.agent.citations import validate_citations
 
 
 def main():

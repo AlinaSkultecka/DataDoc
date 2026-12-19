@@ -1,0 +1,100 @@
+@layer components {
+/* =========================================
+     Publication statuses
+     ========================================= */
+
+  .publication-badge {
+    @apply inline-flex items-center rounded-md
+      px-2 py-1 text-xs font-medium;
+  }
+
+  .publication-indexed {
+    @apply bg-success/10 text-success;
+  }
+
+  .publication-pending {
+    @apply bg-warning/10 text-warning;
+  }
+
+  .publication-failed {
+    @apply bg-destructive/10 text-destructive;
+  }
+
+  /* =========================================
+     Article details
+     ========================================= */
+
+  .article-details {
+    @apply min-w-0 scroll-mt-24 space-y-4
+      rounded-xl border border-primary/40
+      bg-card p-4;
+  }
+
+  .article-detail-title {
+    @apply text-base font-semibold
+      leading-relaxed text-foreground;
+  }
+
+  .article-detail-grid {
+    @apply grid grid-cols-1 gap-3
+      sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  .detail-field {
+    @apply min-w-0 space-y-1 rounded-lg
+      border border-border bg-background/40 p-3;
+  }
+
+  .detail-value {
+    @apply break-words text-sm
+      font-medium text-foreground;
+  }
+
+  .publication-link {
+    @apply inline-flex items-center gap-2
+      rounded-lg border border-border
+      bg-background px-3 py-1.5
+      text-xs font-medium text-foreground
+      transition-colors;
+
+    @apply hover:border-primary hover:text-citation;
+
+    @apply focus-visible:outline-none
+      focus-visible:ring-2 focus-visible:ring-ring/50;
+  }
+}
+
+.article-title-button {
+  @apply block w-full text-left text-sm
+         font-medium leading-relaxed
+         text-foreground transition-colors;
+
+  @apply hover:text-citation;
+
+  @apply focus-visible:outline-none
+         focus-visible:ring-2
+         focus-visible:ring-ring/50;
+}
+
+.article-identifier {
+  @apply flex flex-wrap items-center gap-2;
+}
+
+.article-external-link {
+  @apply inline-flex items-center
+         text-muted-foreground
+         hover:text-citation;
+}
+
+.article-pdf-status {
+  @apply flex items-center gap-1.5
+         whitespace-nowrap text-xs;
+}
+
+.article-action-button {
+  @apply inline-flex items-center gap-1
+         whitespace-nowrap rounded-md
+         border border-border px-2.5 py-1.5
+         text-xs font-medium
+         hover:border-primary hover:text-citation;
+}

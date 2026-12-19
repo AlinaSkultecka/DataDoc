@@ -1,6 +1,6 @@
 from unittest.mock import Mock
-from src.api.routers import admin_users
-from src.security.users import DuplicateEmailError
+from backend.api.routers import admin_users
+from backend.security.users import DuplicateEmailError
 
 URL = "/api/v1/admin/users"
 PAYLOAD = {"email": "new@example.com", "password": "Synthetic-password-2026!", "role": "user"}

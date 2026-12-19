@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import Mock
-from src.api.routers import statistics
+from backend.api.routers import statistics
 
 @pytest.fixture
 def client(authenticated_client):

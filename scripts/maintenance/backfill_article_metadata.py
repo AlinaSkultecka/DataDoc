@@ -2,7 +2,7 @@ import argparse
 import json
 import logging
 
-from src.ingestion.metadata import (
+from backend.ingestion.metadata import (
     enrich_article_metadata,
     get_articles_missing_metadata,
 )

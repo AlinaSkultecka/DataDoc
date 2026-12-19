@@ -1,5 +1,5 @@
 import pytest
-from src.evaluation.evaluation import precision_at_k, hit_rate_at_k, reciprocal_rank, article_coverage
+from evaluation.metrics import precision_at_k, hit_rate_at_k, reciprocal_rank, article_coverage
 
 @pytest.mark.parametrize("values,expected", [([],0), ([True,False,True],2/3), ([False],0)])
 def test_precision(values, expected):

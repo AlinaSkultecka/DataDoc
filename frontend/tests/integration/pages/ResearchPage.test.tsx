@@ -20,9 +20,7 @@ import {
 import { ResearchPage } from "@/pages/ResearchPage";
 
 import { renderWithProviders } from "@tests/test-utils";
-
 import { server } from "@tests/mocks/server";
-
 import { API_URL } from "@tests/mocks/handlers";
 
 import {
@@ -31,10 +29,12 @@ import {
   examplePassage,
 } from "@tests/fixtures/research";
 
+
 const RESEARCH_URL = `${API_URL}/api/v1/research`;
 
 const QUESTION =
   "What is the relationship between sarcopenia and liver fibrosis?";
+
 
 // Submit a question using the actual research form.
 async function submitQuestion(
@@ -42,13 +42,15 @@ async function submitQuestion(
 ) {
   const user = userEvent.setup();
 
-  const input = screen.getByRole("textbox");
+  const input = screen.getByRole("textbox", {
+    name: "Scientific research question",
+  });
 
   await user.clear(input);
   await user.type(input, question);
 
   const submitButton = screen.getByRole("button", {
-    name: /research/i,
+    name: /start research/i,
   });
 
   await user.click(submitButton);
@@ -56,20 +58,25 @@ async function submitQuestion(
   return user;
 }
 
+
 describe("ResearchPage integration", () => {
+
   it("displays the research form", () => {
     renderWithProviders(<ResearchPage />);
 
     expect(
-      screen.getByRole("textbox"),
+      screen.getByRole("textbox", {
+        name: "Scientific research question",
+      }),
     ).toBeInTheDocument();
 
     expect(
       screen.getByRole("button", {
-        name: /research/i,
+        name: /start research/i,
       }),
     ).toBeInTheDocument();
   });
+
 
   it("submits the correct research question", async () => {
     let receivedQuestion: string | undefined;
@@ -98,6 +105,7 @@ describe("ResearchPage integration", () => {
     });
   });
 
+
   it("displays a loading indicator during research", async () => {
     server.use(
       http.post(RESEARCH_URL, async () => {
@@ -120,6 +128,7 @@ describe("ResearchPage integration", () => {
     );
   });
 
+
   it("displays the generated research answer", async () => {
     renderWithProviders(<ResearchPage />);
 
@@ -131,6 +140,7 @@ describe("ResearchPage integration", () => {
       ),
     ).toBeInTheDocument();
   });
+
 
   it("displays supporting scientific publications", async () => {
     renderWithProviders(<ResearchPage />);
@@ -153,6 +163,7 @@ describe("ResearchPage integration", () => {
     );
   });
 
+
   it("expands a supporting passage when a citation is clicked", async () => {
     renderWithProviders(<ResearchPage />);
 
@@ -171,6 +182,7 @@ describe("ResearchPage integration", () => {
       await screen.findByText(examplePassage.text),
     ).toBeInTheDocument();
   });
+
 
   it("handles insufficient scientific evidence", async () => {
     server.use(
@@ -195,6 +207,7 @@ describe("ResearchPage integration", () => {
       ),
     ).toBeInTheDocument();
   });
+
 
   it("displays a backend error", async () => {
     server.use(
@@ -221,6 +234,7 @@ describe("ResearchPage integration", () => {
     );
   });
 
+
   it("handles a network failure", async () => {
     server.use(
       http.post(RESEARCH_URL, () => {
@@ -237,24 +251,28 @@ describe("ResearchPage integration", () => {
     ).toBeInTheDocument();
   });
 
+
   it("clears previous research results", async () => {
     renderWithProviders(<ResearchPage />);
 
     const user = await submitQuestion();
 
+    // Wait until the research answer is displayed.
     await screen.findByText(
       /Example research finding/,
     );
 
-    const clearButton = screen.getByRole(
+    // Start a new research question.
+    const newQuestionButton = screen.getByRole(
       "button",
       {
-        name: /clear/i,
+        name: /ask new question/i,
       },
     );
 
-    await user.click(clearButton);
+    await user.click(newQuestionButton);
 
+    // Verify that the previous answer is removed.
     await waitFor(() => {
       expect(
         screen.queryByText(
@@ -262,5 +280,27 @@ describe("ResearchPage integration", () => {
         ),
       ).not.toBeInTheDocument();
     });
+
+    // Verify that the research form is displayed again.
+    expect(
+      screen.getByRole("textbox", {
+        name: "Scientific research question",
+      }),
+    ).toBeInTheDocument();
+
+    // Verify that the previous question is cleared.
+    expect(
+      screen.getByRole("textbox", {
+        name: "Scientific research question",
+      }),
+    ).toHaveValue("");
+
+    // Verify that an empty question cannot be submitted.
+    expect(
+      screen.getByRole("button", {
+        name: /start research/i,
+      }),
+    ).toBeDisabled();
   });
+
 });

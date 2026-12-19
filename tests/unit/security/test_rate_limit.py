@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from src.security.rate_limit import (
+from backend.security.rate_limit import (
     SlidingWindowRateLimiter,
 )
 

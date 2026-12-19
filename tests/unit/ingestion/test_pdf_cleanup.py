@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 from unittest.mock import Mock
-from src.ingestion import cleanup as m
+from backend.ingestion import cleanup as m
 
 def test_cleanup(monkeypatch,tmp_path):
     raw = tmp_path / "raw"

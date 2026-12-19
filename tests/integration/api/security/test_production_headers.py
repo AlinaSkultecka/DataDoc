@@ -1,6 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
-from src.api.main import create_app
+from backend.api.main import create_app
 
 @pytest.mark.parametrize('path', ['/', '/health', '/health/live', '/missing'])
 def test_security_headers(path):

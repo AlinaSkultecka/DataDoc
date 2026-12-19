@@ -1,6 +1,6 @@
 import pytest
 
-from src.rag.ranking import diversify_results
+from backend.rag.ranking import diversify_results
 
 
 @pytest.fixture

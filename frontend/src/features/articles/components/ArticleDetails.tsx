@@ -8,19 +8,20 @@ import {
 
 import { Button } from "@/components/ui/button";
 
-import { useArticle } from "@/features/articles/hooks/useArticles";
+import { useArticle } from "@/hooks/useArticles";
 
 import { getErrorMessage } from "@/api/errors";
 
-import {
-  ArticleStatusBadge,
-} from "@/features/articles/components/ArticleStatusBadge";
+import { ArticleStatusBadge } from "./ArticleStatusBadge";
+
 
 interface ArticleDetailsProps {
   pmcid: string;
   onClose: () => void;
 }
 
+
+// Format publication timestamps in UTC.
 function formatDateTime(
   value: string | null | undefined,
 ) {
@@ -41,6 +42,8 @@ function formatDateTime(
   }).format(date) + " UTC";
 }
 
+
+// Reusable publication metadata field.
 function DetailField({
   label,
   value,
@@ -49,17 +52,18 @@ function DetailField({
   value: string | number;
 }) {
   return (
-    <div className="space-y-1 rounded-lg border bg-background p-4">
-      <dt className="text-xs text-muted-foreground">
+    <div className="detail-field">
+      <dt className="helper-text">
         {label}
       </dt>
 
-      <dd className="break-all text-sm font-medium">
+      <dd className="detail-value">
         {value}
       </dd>
     </div>
   );
 }
+
 
 export function ArticleDetails({
   pmcid,
@@ -69,6 +73,8 @@ export function ArticleDetails({
 
   const data = article.data;
 
+
+  // Normalize the DOI before creating its external link.
   const doi = data?.doi
     ?.trim()
     .replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, "");
@@ -80,16 +86,22 @@ export function ArticleDetails({
         .join("/")}`
     : null;
 
+
   return (
     <section
       id="article-details"
-      className="scroll-mt-24 space-y-5 rounded-xl border border-primary/40 bg-card p-6"
+      className="article-details"
     >
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <FileText className="size-5 text-citation" />
 
-          <h2 className="text-lg font-semibold">
+      {/* Section header */}
+      <header className="page-header">
+        <div className="section-header">
+
+          <div className="icon-box">
+            <FileText className="section-icon" />
+          </div>
+
+          <h2 className="section-title">
             Publication details
           </h2>
         </div>
@@ -101,39 +113,46 @@ export function ArticleDetails({
           aria-label="Close publication details"
           onClick={onClose}
         >
-          <X className="size-5" />
+          <X className="size-4" />
         </Button>
-      </div>
+      </header>
 
+
+      {/* Loading state */}
       {article.isPending && (
         <div
           role="status"
-          className="flex items-center gap-3 py-6 text-sm text-muted-foreground"
+          className="loading-state"
         >
-          <LoaderCircle className="size-5 animate-spin" />
+          <LoaderCircle className="section-icon animate-spin" />
 
           Loading publication details...
         </div>
       )}
 
+
+      {/* Error state */}
       {article.isError && (
         <div
           role="alert"
-          className="space-y-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4"
+          className="alert-error space-y-3"
         >
-          <div className="flex items-center gap-2 text-destructive">
+          <div className="section-header">
             <AlertCircle className="size-4" />
 
-            Unable to load publication
+            <h3 className="font-medium">
+              Unable to load publication
+            </h3>
           </div>
 
-          <p className="text-sm text-muted-foreground">
+          <p className="muted-text">
             {getErrorMessage(article.error)}
           </p>
 
           <Button
             type="button"
             variant="outline"
+            className="btn-compact"
             onClick={() => void article.refetch()}
           >
             Retry
@@ -141,38 +160,46 @@ export function ArticleDetails({
         </div>
       )}
 
+
+      {/* Publication information */}
       {data && (
         <>
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="font-mono text-sm text-citation">
+
+          <div className="space-y-2">
+
+            {/* Publication identifier and status */}
+            <div className="section-header">
+              <span className="citation-text font-mono">
                 {data.pmcid}
               </span>
 
               <ArticleStatusBadge status={data.status} />
             </div>
 
-            <h3 className="text-xl font-semibold leading-relaxed">
+            {/* Scientific publication title */}
+            <h3 className="article-detail-title">
               {data.title ||
                 `Publication ${data.pmcid}`}
             </h3>
 
             {doi && (
-              <p className="break-all text-xs text-muted-foreground">
+              <p className="helper-text break-all">
                 DOI: {doi}
               </p>
             )}
           </div>
 
-          <div className="flex flex-wrap gap-3">
+
+          {/* External publication links */}
+          <div className="flex flex-wrap gap-2">
             <a
               href={`https://pmc.ncbi.nlm.nih.gov/articles/${encodeURIComponent(data.pmcid)}/`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-md border bg-background px-3 py-2 text-sm hover:border-primary"
+              className="publication-link"
             >
               Original publication
-              <ExternalLink className="size-4" />
+              <ExternalLink className="size-3.5" />
             </a>
 
             {doiUrl && (
@@ -180,15 +207,21 @@ export function ArticleDetails({
                 href={doiUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-md border bg-background px-3 py-2 text-sm hover:border-primary"
+                className="publication-link"
               >
                 Open DOI
-                <ExternalLink className="size-4" />
+                <ExternalLink className="size-3.5" />
               </a>
             )}
           </div>
 
-          <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+
+          <div className="section-divider" />
+
+
+          {/* Publication registry metadata */}
+          <dl className="article-detail-grid">
+
             <DetailField
               label="Indexed chunks"
               value={data.chunk_count}
@@ -196,7 +229,9 @@ export function ArticleDetails({
 
             <DetailField
               label="Indexed namespace"
-              value={data.indexed_namespace || "Not indexed"}
+              value={
+                data.indexed_namespace || "Not indexed"
+              }
             />
 
             <DetailField
@@ -222,21 +257,34 @@ export function ArticleDetails({
               label="Indexed at"
               value={formatDateTime(data.indexed_at)}
             />
+
           </dl>
 
+
+          {/* Failed publication warning */}
           {data.status === "failed" && (
-            <div className="rounded-lg border border-warning/30 bg-warning/5 p-4 text-sm text-warning">
-              This publication has a failed registry status.
-              Consult backend logs for diagnostic information.
+            <div className="alert-warning">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="size-4 shrink-0" />
+
+                <p>
+                  Publication indexing failed.
+                  Consult backend logs for diagnostic
+                  information.
+                </p>
+              </div>
             </div>
           )}
 
-          <p className="text-xs text-muted-foreground">
+
+          <p className="helper-text">
             Publication metadata and indexing information
             are retrieved from the DataDoc article registry.
           </p>
+
         </>
       )}
+
     </section>
   );
 }

@@ -1,7 +1,7 @@
 from getpass import getpass
 from sqlalchemy.exc import IntegrityError
-from src.core.database import SessionLocal
-from src.security.users import create_user, ROLE_ADMIN
+from backend.core.database import SessionLocal
+from backend.security.users import create_user, ROLE_ADMIN
 
 def main():
     email = input("Email: ").strip()

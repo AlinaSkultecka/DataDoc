@@ -9,15 +9,15 @@ from fastapi.testclient import TestClient
 
 from sqlalchemy.orm import Session
 
-from src.api.main import create_app
+from backend.api.main import create_app
 
-from src.api.dependencies.auth import get_db
+from backend.api.dependencies.auth import get_db
 
-from src.api.dependencies.rate_limit import (
+from backend.api.dependencies.rate_limit import (
     get_client_key,
 )
 
-from src.security.rate_limit import (
+from backend.security.rate_limit import (
     SlidingWindowRateLimiter,
 )
 
@@ -111,7 +111,7 @@ def client(app):
 def mock_login():
 
     with patch(
-        "src.api.routers.auth.login_user",
+        "backend.api.routers.auth.login_user",
         return_value=None,
     ) as mocked:
         yield mocked

@@ -1,4 +1,4 @@
-import type { Article } from "@/features/articles/api/articles";
+import type { Article } from "@/api/articles";
 
 export const indexedArticle: Article = {
   pmcid: "PMC123456",

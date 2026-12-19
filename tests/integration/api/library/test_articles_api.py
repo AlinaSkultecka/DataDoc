@@ -5,9 +5,9 @@ import pytest
 
 
 
-from src.api.routers import articles as articles_router
+from backend.api.routers import articles as articles_router
 
-from src.api.schemas.articles import (
+from backend.api.schemas.articles import (
     ArticleResponse,
     ArticleListResponse,
 )

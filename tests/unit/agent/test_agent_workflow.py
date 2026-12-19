@@ -3,11 +3,11 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.agent import nodes
-from src.agent.graph import build_graph
-from src.agent.exceptions import ResearchProviderError
+from backend.agent import nodes
+from backend.agent.graph import build_graph
+from backend.agent.exceptions import ResearchProviderError
 
-from src.agent.schemas import (
+from backend.agent.schemas import (
     RoutingDecision,
     EvidenceAssessment,
     SearchQueryDecision,

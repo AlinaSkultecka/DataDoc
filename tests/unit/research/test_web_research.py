@@ -6,11 +6,11 @@ from unittest.mock import patch, Mock
 import pytest
 import requests
 
-from src.agent.web_research import (
+from backend.agent.web_research import (
     search_web,
     extract_pmcid,
 )
-from src.agent.exceptions import ResearchProviderError
+from backend.agent.exceptions import ResearchProviderError
 
 
 @pytest.fixture(autouse=True)
@@ -18,7 +18,7 @@ def mock_serpapi_key(monkeypatch):
     """Provide a fake API key for unit tests."""
 
     monkeypatch.setattr(
-        "src.agent.web_research.get_required_env",
+        "backend.agent.web_research.get_required_env",
         lambda name: "test-api-key",
     )
 
@@ -40,7 +40,7 @@ def assert_provider_error(expected_message: str):
 
 def test_timeout():
     with patch(
-        "src.agent.web_research.requests.get",
+        "backend.agent.web_research.requests.get",
         side_effect=requests.Timeout(),
     ):
         assert_provider_error(
@@ -50,7 +50,7 @@ def test_timeout():
 
 def test_connection_error():
     with patch(
-        "src.agent.web_research.requests.get",
+        "backend.agent.web_research.requests.get",
         side_effect=requests.ConnectionError(),
     ):
         assert_provider_error(
@@ -67,7 +67,7 @@ def test_http_error():
     )
 
     with patch(
-        "src.agent.web_research.requests.get",
+        "backend.agent.web_research.requests.get",
         return_value=response,
     ):
         assert_provider_error(
@@ -83,7 +83,7 @@ def test_provider_error():
     }
 
     with patch(
-        "src.agent.web_research.requests.get",
+        "backend.agent.web_research.requests.get",
         return_value=response,
     ):
         assert_provider_error(
@@ -96,7 +96,7 @@ def test_invalid_response():
     response.json.return_value = []
 
     with patch(
-        "src.agent.web_research.requests.get",
+        "backend.agent.web_research.requests.get",
         return_value=response,
     ):
         assert_provider_error(
@@ -112,7 +112,7 @@ def test_invalid_json():
     )
 
     with patch(
-        "src.agent.web_research.requests.get",
+        "backend.agent.web_research.requests.get",
         return_value=response,
     ):
         assert_provider_error(
@@ -128,7 +128,7 @@ def test_invalid_organic_results():
     }
 
     with patch(
-        "src.agent.web_research.requests.get",
+        "backend.agent.web_research.requests.get",
         return_value=response,
     ):
         assert_provider_error(
@@ -144,7 +144,7 @@ def test_invalid_result_item():
     }
 
     with patch(
-        "src.agent.web_research.requests.get",
+        "backend.agent.web_research.requests.get",
         return_value=response,
     ):
         assert_provider_error(
@@ -154,13 +154,13 @@ def test_invalid_result_item():
 
 def test_missing_configuration():
     with patch(
-        "src.agent.web_research.get_required_env",
+        "backend.agent.web_research.get_required_env",
         side_effect=ValueError(
             "Missing environment variable"
         ),
     ):
         with patch(
-            "src.agent.web_research.requests.get"
+            "backend.agent.web_research.requests.get"
         ) as mock_get:
 
             assert_provider_error(
@@ -183,7 +183,7 @@ def test_empty_results():
     }
 
     with patch(
-        "src.agent.web_research.requests.get",
+        "backend.agent.web_research.requests.get",
         return_value=response,
     ):
         assert search_web("liver fibrosis") == []

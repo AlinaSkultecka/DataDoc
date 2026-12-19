@@ -1,5 +1,5 @@
-
 import { useState, type FormEvent } from "react";
+
 import {
   useMutation,
   useQueryClient,
@@ -23,9 +23,6 @@ type Job = {
   limit: number;
 };
 
-const inputClass =
-  "w-full rounded-md border bg-background p-3";
-
 export function IngestionPage() {
   const [mode, setMode] = useState<Mode>("article");
   const [text, setText] = useState("");
@@ -34,6 +31,7 @@ export function IngestionPage() {
 
   const cache = useQueryClient();
 
+  // Display the appropriate input label.
   const fieldLabel =
     mode === "topic"
       ? "Scientific topic"
@@ -41,6 +39,7 @@ export function IngestionPage() {
         ? "PMCIDs (comma or newline separated)"
         : "PMCID";
 
+  // Submit ingestion requests to the backend.
   const mutation = useMutation<
     ArticleIngestionResponse | BatchIngestionResponse,
     Error,
@@ -50,7 +49,9 @@ export function IngestionPage() {
 
     mutationFn: (job) =>
       job.mode === "article"
-        ? ingestArticle({ pmcid: job.text })
+        ? ingestArticle({
+            pmcid: job.text,
+          })
         : job.mode === "batch"
           ? ingestBatch({
               pmcids: job.text.split(/[\s,;]+/),
@@ -60,6 +61,7 @@ export function IngestionPage() {
               retmax: job.limit,
             }),
 
+    // Refresh article and statistics queries.
     onSettled: async () => {
       await Promise.all(
         ["articles", "article", "statistics"].map(
@@ -72,8 +74,9 @@ export function IngestionPage() {
     },
   });
 
-  function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  // Validate and submit the ingestion form.
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
 
     if (mutation.isPending) return;
 
@@ -87,6 +90,7 @@ export function IngestionPage() {
       .split(/[\s,;]+/)
       .filter(Boolean);
 
+    // Validate single and batch ingestion.
     if (
       mode !== "topic" &&
       (
@@ -102,6 +106,7 @@ export function IngestionPage() {
       return;
     }
 
+    // Validate topic ingestion.
     if (
       mode === "topic" &&
       (
@@ -129,6 +134,15 @@ export function IngestionPage() {
     });
   }
 
+  // Change ingestion mode and reset the form.
+  function handleModeChange(newMode: Mode) {
+    setMode(newMode);
+    setText("");
+    setValidation("");
+    mutation.reset();
+  }
+
+  // Prepare ingestion results for the table.
   const result = mutation.data;
 
   const rows = result
@@ -138,41 +152,37 @@ export function IngestionPage() {
     : [];
 
   return (
-    <div className="space-y-6">
+    <div className="page-container">
+
+      {/* Page header */}
       <header>
-        <h1 className="text-3xl font-semibold">
+        <h1 className="page-title">
           Ingestion dashboard
         </h1>
 
-        <p className="text-muted-foreground">
+        <p className="page-description">
           Discover, download and index scientific publications.
         </p>
       </header>
 
-      <section className="rounded-xl border bg-card p-5 space-y-4">
-        <div className="flex flex-wrap gap-2">
+      {/* Ingestion form */}
+      <section className="panel space-y-4">
+
+        {/* Ingestion mode selector */}
+        <div className="mode-selector">
           {(["article", "batch", "topic"] as const).map(
-            (m) => (
+            (item) => (
               <button
-                key={m}
+                key={item}
                 type="button"
                 disabled={mutation.isPending}
-                aria-pressed={mode === m}
-                className={`rounded-md border px-4 py-2 ${
-                  mode === m
-                    ? "bg-primary text-primary-foreground"
-                    : ""
-                }`}
-                onClick={() => {
-                  setMode(m);
-                  setText("");
-                  setValidation("");
-                  mutation.reset();
-                }}
+                aria-pressed={mode === item}
+                className="mode-button"
+                onClick={() => handleModeChange(item)}
               >
-                {m === "article"
+                {item === "article"
                   ? "Single publication"
-                  : m === "batch"
+                  : item === "batch"
                     ? "Batch import"
                     : "Research topic"}
               </button>
@@ -180,16 +190,18 @@ export function IngestionPage() {
           )}
         </div>
 
-        {/* Use custom validation instead of browser popups. */}
+        <div className="section-divider" />
+
+        {/* Ingestion input */}
         <form
           onSubmit={submit}
           noValidate
-          className="space-y-4"
+          className="form-layout"
         >
-          <div className="space-y-2">
+          <div className="form-field">
             <label
               htmlFor="ingestion-input"
-              className="block"
+              className="form-label"
             >
               {fieldLabel}
             </label>
@@ -199,13 +211,15 @@ export function IngestionPage() {
               aria-label={fieldLabel}
               aria-invalid={Boolean(validation)}
               aria-describedby={
-                validation ? "ingestion-validation" : undefined
+                validation
+                  ? "ingestion-validation"
+                  : undefined
               }
-              className={inputClass}
+              className="form-textarea"
               rows={mode === "batch" ? 5 : 2}
               value={text}
-              onChange={(e) => {
-                setText(e.target.value);
+              onChange={(event) => {
+                setText(event.target.value);
                 setValidation("");
               }}
               disabled={mutation.isPending}
@@ -219,41 +233,44 @@ export function IngestionPage() {
             />
           </div>
 
+          {/* Maximum number of publications */}
           {mode === "topic" && (
-            <div className="space-y-2">
+            <div className="form-field">
               <label
                 htmlFor="publication-limit"
-                className="block"
+                className="form-label"
               >
                 Maximum publications
               </label>
 
               <input
                 id="publication-limit"
-                className={inputClass}
+                className="form-input"
                 type="number"
                 min={1}
                 max={10}
                 value={limit}
                 disabled={mutation.isPending}
-                onChange={(e) => {
-                  setLimit(Number(e.target.value));
+                onChange={(event) => {
+                  setLimit(Number(event.target.value));
                   setValidation("");
                 }}
               />
             </div>
           )}
 
-          <p className="text-sm text-muted-foreground">
+          {/* Ingestion information */}
+          <p className="helper-text">
             Ingestion may use paid embedding services and take
             several minutes. Results appear when the request
             completes.
           </p>
 
+          {/* Submit button */}
           <button
-            disabled={mutation.isPending}
-            className="rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
             type="submit"
+            disabled={mutation.isPending}
+            className="btn-primary"
           >
             {mutation.isPending
               ? "Ingestion running…"
@@ -261,75 +278,84 @@ export function IngestionPage() {
           </button>
         </form>
 
+        {/* Validation feedback */}
         {validation && (
           <p
             id="ingestion-validation"
             role="alert"
-            className="text-red-500"
+            className="alert-error"
           >
             {validation}
           </p>
         )}
 
+        {/* API error */}
         {mutation.isError && (
-          <p role="alert" className="text-red-500">
+          <p
+            role="alert"
+            className="alert-error"
+          >
             {getErrorMessage(mutation.error)}.
             Check the article library before retrying.
           </p>
         )}
 
+        {/* Loading state */}
         {mutation.isPending && (
-          <p role="status">
+          <p
+            role="status"
+            className="loading-state"
+          >
             Waiting for the server. Do not submit another job.
           </p>
         )}
       </section>
 
+      {/* Ingestion results */}
       {result && (
         <section
-          className="rounded-xl border bg-card p-5 space-y-3"
+          className="panel space-y-3"
           aria-live="polite"
         >
-          <h2 className="text-xl font-semibold">
+          <h2 className="section-title">
             Ingestion results
           </h2>
 
-          <p className="break-all text-sm">
+          <p className="muted-text break-all">
             Namespace: {result.namespace}
           </p>
 
+          {/* Batch ingestion summary */}
           {"articles" in result && (
-            <p>
-              Indexed: {result.indexed}
-              {" · "}
-              Skipped: {result.skipped}
-              {" · "}
-              Failed: {result.failed}
-              {" · "}
-              New chunks: {result.chunks_indexed}
-            </p>
+            <div className="ingestion-summary">
+              <span>Indexed: {result.indexed}</span>
+
+              <span>Skipped: {result.skipped}</span>
+
+              <span>Failed: {result.failed}</span>
+
+              <span>
+                New chunks: {result.chunks_indexed}
+              </span>
+            </div>
           )}
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+          {/* Publication results table */}
+          <div className="table-container">
+            <table className="data-table">
               <thead>
                 <tr>
-                  <th>PMCID</th>
-                  <th>Status</th>
-                  <th>Chunks</th>
-                  <th>Details</th>
+                  <th scope="col">PMCID</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Chunks</th>
+                  <th scope="col">Details</th>
                 </tr>
               </thead>
 
               <tbody>
-                {rows.map((row, i) => (
-                  <tr
-                    key={`${row.pmcid}-${i}`}
-                    className="border-t"
-                  >
-                    <td className="py-3">
-                      {row.pmcid}
-                    </td>
+                {rows.map((row, index) => (
+                  <tr key={`${row.pmcid}-${index}`}>
+                    <td>{row.pmcid}</td>
 
                     <td>{row.status}</td>
 

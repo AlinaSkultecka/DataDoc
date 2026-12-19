@@ -1,6 +1,6 @@
 from unittest.mock import Mock
 import pytest
-from src.api.services import ingestion_service as service
+from backend.api.services import ingestion_service as service
 
 
 @pytest.fixture(autouse=True)

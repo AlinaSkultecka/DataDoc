@@ -6,14 +6,14 @@ import pytest
 
 from sqlalchemy.orm import Session
 
-from src.core.models import User
+from backend.core.models import User
 
-from src.security.passwords import (
+from backend.security.passwords import (
     hash_password,
     verify_password,
 )
 
-from src.security.users import (
+from backend.security.users import (
     ROLE_USER,
     ROLE_ADMIN,
     DuplicateEmailError,
@@ -263,7 +263,7 @@ def test_unknown_user_performs_dummy_verification(db):
     mock_user_lookup(db, None)
 
     with patch(
-        "src.security.users.verify_password",
+        "backend.security.users.verify_password",
         return_value=False,
     ) as verify:
 
@@ -302,7 +302,7 @@ def test_rehash_outdated_password(db, user):
     mock_user_lookup(db, user)
 
     with patch(
-        "src.security.users.password_needs_rehash",
+        "backend.security.users.password_needs_rehash",
         return_value=True,
     ):
         original_hash = user.password_hash

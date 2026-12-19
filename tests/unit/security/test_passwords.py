@@ -2,7 +2,7 @@ import pytest
 
 from argon2 import PasswordHasher
 
-from src.security.passwords import (
+from backend.security.passwords import (
     MIN_PASSWORD_LENGTH,
     MAX_PASSWORD_LENGTH,
     validate_password,

@@ -1,110 +1,292 @@
-## DataDoc – A Research Agent for Scientific Literature
+# DataDoc
 
-This project focused on building a **real-world research agent** from scratch, step by step.  
-The goal was not just to query an LLM, but to design a **transparent, controllable system** that can retrieve, filter, and synthesize information from **multiple external data sources**.
+**An AI-powered research assistant for scientific literature, built with agentic Retrieval-Augmented Generation (RAG).**
 
-Feeling stuck during development was a natural part of the process. Even experienced developers need to rerun code, debug pipelines, and revisit concepts when working with complex agent-based systems. This project emphasized learning by **building and iterating**.
+DataDoc helps users explore scientific publications, retrieve relevant evidence and generate research-oriented answers with citations. It combines a searchable collection of open-access scientific papers with live literature and web search, using a LangGraph agent to coordinate retrieval and answer generation.
 
----
+The project demonstrates the complete lifecycle of a RAG application: document discovery, ingestion, embeddings, vector search, agent orchestration, evaluation, API development and a web interface.
 
-## Core Objective
+## Features
 
-The purpose of **DataDoc** is to generate **research-oriented answers and reports** by combining:
+- **Scientific literature discovery:** search PubMed Central (PMC) through NCBI E-utilities and retrieve publication metadata and abstracts.
+- **Automated PDF ingestion:** download available PDFs from the PMC Open Access Cloud Service, extract text, remove references and split documents into chunks.
+- **Semantic search:** generate OpenAI embeddings and store searchable text, vectors and source metadata in Pinecone.
+- **Agentic research:** coordinate knowledge-base retrieval, article-specific search, external literature and web search using LangGraph.
+- **Source-grounded answers:** retain publication identifiers and page metadata to support citations and evidence inspection.
+- **Knowledge base management:** track publications, processing status and chunk counts in SQL Server; skip already indexed articles.
+- **Administration:** authenticated users, role-based access and administrator-only ingestion by PMCID, batch or research topic. Topic requests are limited to 10 publications.
+- **Evaluation and monitoring:** compare retrieval strategies, inspect evaluation results and check application health.
 
-- Academic literature (PMC / PubMed Central)
-- Vector-based semantic search (RAG)
-- Web search (Google via SerpAPI)
+## Architecture
 
-This allows the system to use **recent, proprietary, or external data** that is not part of the LLM’s training data.
+```mermaid
+flowchart TD
+    UI[React + TypeScript frontend] --> API[FastAPI backend]
+    API --> Agent[LangGraph research agent]
+    API --> Ingest[Ingestion pipeline]
+    CLI[Bulk ingestion script] --> Ingest
+    Ingest --> PMC[PMC search and Open Access PDFs]
+    Ingest --> PDF[Extract, clean and chunk text]
+    PDF --> Embed[OpenAI embeddings]
+    Embed --> PC[(Pinecone)]
+    Ingest --> SQL[(SQL Server)]
+    API --> SQL
+    Agent --> PC
+    Agent --> PMC
+    Agent --> Web[SerpAPI web search]
+    Agent --> LLM[OpenAI chat model]
+    LLM --> Agent
+```
 
----
+SQL Server is the publication registry and application database. Pinecone stores document chunks, embeddings and retrieval metadata. Original PDFs are stored locally under `data/raw/`. The agent retrieves evidence at question time; bulk ingestion is a separate operation.
 
-## Knowledge Base Construction (RAG Pipeline)
+## Technology stack
 
-The Retrieval-Augmented Generation (RAG) system was built in several stages:
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, TanStack Query |
+| Backend | Python, FastAPI, Pydantic |
+| Agent orchestration | LangGraph, LangChain |
+| Language models and embeddings | OpenAI |
+| Vector database | Pinecone |
+| Relational database | SQL Server, SQLAlchemy, pyodbc, Alembic |
+| Scientific literature | NCBI E-utilities, PubMed Central, PMC Open Access Cloud Service |
+| Web search | SerpAPI |
+| PDF processing | pypdf, LangChain text splitters |
+| Testing | pytest, Vitest, Playwright |
 
-1. **Search PMC** for relevant scientific articles
-2. **Download metadata and abstracts**
-3. **Download full-text PDFs**
-4. **Parse and split documents into smaller text chunks**
-5. **Embed chunks into numeric vectors** using an embedding model
-6. **Store embeddings in Pinecone**, a high-performance vector database
+## Project structure
 
-This enables fast and accurate semantic similarity searches over scientific texts.
+```text
+DataDoc/
+├── backend/
+│   ├── agent/          # Agent graph, tools, prompts and citations
+│   ├── api/            # FastAPI routers, schemas and services
+│   ├── core/           # Database connection and models
+│   ├── ingestion/      # PDF processing, indexing and registry
+│   ├── rag/            # Embeddings, vector storage and retrieval
+│   ├── research/       # Literature and external research providers
+│   ├── security/       # Authentication and security utilities
+│   ├── paths.py
+│   └── settings.py
+├── frontend/           # React application (frontend/src/)
+├── data/               # Local application data and downloaded PDFs
+├── evaluation/         # Retrieval metrics, scripts, questions and results
+├── migrations/         # Alembic database migrations
+├── scripts/            # Bulk ingestion and operator utilities
+├── tests/              # Backend unit and integration tests
+├── setup/              # Setup and deployment guidance
+├── .env.example
+├── alembic.ini
+├── pyproject.toml
+├── requirements.txt
+├── requirements-dev.txt
+└── README.md
+```
 
----
+This overview focuses on the main application components rather than listing every file.
 
-## Tools Implemented
+## Getting started
 
-Several LangChain tools were created to give the agent functionality:
+### Prerequisites
 
-- **Fetch PMC Abstract Tool**  
-  Retrieves full abstracts from PubMed Central using NCBI E-utilities (XML-based, robust parsing)
+- Python 3.13 (the current development environment)
+- Node.js and npm compatible with the frontend's Vite version
+- SQL Server or SQL Server LocalDB, with ODBC Driver 18 installed
+- OpenAI and Pinecone accounts and API keys
+- SerpAPI key for web search
+- A Pinecone dense index configured for cosine similarity and 1,536 dimensions when using the default embedding configuration
 
-- **Web Search Tool (SerpAPI)**  
-  Performs Google searches to retrieve up-to-date or non-academic information
+### 1. Install backend dependencies
 
-- **RAG Search Tool**  
-  Searches the entire Pinecone knowledge base using semantic similarity
+From the repository root, using Windows PowerShell:
 
-- **RAG Search Filter Tool (PMCID)**  
-  Searches *within a single scientific paper*, ensuring answers remain consistent with one source
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
+```
 
-- **Final Answer Tool**  
-  Compiles results from multiple tools into a structured, readable response  
-  
-<img width="642" height="312" alt="Graph" src="https://github.com/user-attachments/assets/7c849b45-db34-486d-a9dc-5ee0e9e26bc2" />
+### 2. Configure environment variables
 
----
+```powershell
+Copy-Item .env.example .env
+```
 
-## Agent Architecture (LangGraph)
+Edit `.env` with your own credentials and settings. Do not overwrite an existing working `.env` file.
 
-The agent was implemented using **LangGraph**, allowing:
+| Variable | Purpose / example |
+| --- | --- |
+| `OPENAI_API_KEY` | OpenAI API credential |
+| `OPENAI_CHAT_MODEL` | A chat model available to your OpenAI API account |
+| `OPENAI_EMBEDDING_MODEL` | `text-embedding-3-small` |
+| `OPENAI_EMBEDDING_DIMENSIONS` | `1536` |
+| `PINECONE_API_KEY` | Pinecone API credential |
+| `PINECONE_INDEX_NAME` | Your existing index, e.g. `langgraph-research-agent` |
+| `PINECONE_NAMESPACE` | Your knowledge base namespace, e.g. `datadoc-v2-clean` |
+| `SERPAPI_KEY` | Web search credential |
+| `SQL_SERVER` | Your SQL Server instance |
+| `SQL_DATABASE` | `DataDocDB` |
+| `SQL_DRIVER` | `ODBC Driver 18 for SQL Server` |
+| `APP_ENV` | `development` for local development |
+| `API_CORS_ORIGINS` | `http://127.0.0.1:5173` |
+| `AUTH_ALLOWED_ORIGINS` | `http://127.0.0.1:5173` |
+| `PDF_RETENTION_DAYS` | Local PDF retention setting, e.g. `30` |
 
-- Explicit definition of **agent state**
-- Clear **nodes** (tools/actions)
-- **Edges and conditional edges** controlling execution flow
+Never commit API keys, passwords or the real `.env` file. Keep embedding dimensions consistent with the Pinecone index; changing the embedding model may require rebuilding the knowledge base.
 
-An **Oracle LLM** decides:
-- Which tools to run
-- In what order
-- Under constraints (e.g. at least one tool must run, tools cannot be reused excessively)
+### 3. Prepare the database
 
-This creates a **deterministic and debuggable agent workflow**, rather than a black-box chain.
+Create an empty `DataDocDB` database in your SQL Server instance if it does not already exist. The current connection implementation uses Windows integrated authentication. Run the migrations and create an administrator:
 
----
+```powershell
+python -m alembic upgrade head
+python -m scripts.admin.create_admin
+```
 
-## Why LangGraph?
+Follow the interactive prompts to configure the account.
 
-LangGraph provides several advantages:
+### 4. Start the backend
 
-- Full transparency into tool usage and prompts
-- Strong control over execution flow
-- Easy debugging and inspection of intermediate steps
-- High flexibility for customization
+```powershell
+python -m uvicorn backend.api.main:app --reload --host 127.0.0.1 --port 8000
+```
 
-Compared to more opaque agent approaches, this makes DataDoc easier to understand, extend, and trust—especially for research use cases.
+- API documentation: http://127.0.0.1:8000/docs
+- Liveness: http://127.0.0.1:8000/health/live
+- Readiness: http://127.0.0.1:8000/health/ready
 
----
+### 5. Start the frontend
 
-## Results and Takeaways
+Open a second terminal:
 
-The research agent successfully:
-- Retrieved relevant information from **PMC articles and the web**
-- Filtered results at both **database level** and **paper level**
-- Produced coherent, source-grounded answers with minimal tuning
+```powershell
+cd frontend
+npm ci
+Copy-Item .env.example .env
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
 
-The project demonstrates the **practical potential of agent-based RAG systems** for scientific research and knowledge exploration.
+Ensure `VITE_API_BASE_URL=http://127.0.0.1:8000` in the frontend `.env`. Open http://127.0.0.1:5173 and sign in. Use the same hostname consistently for local authentication and trusted-origin configuration.
 
----
+## Building the knowledge base
 
-## Broader Context
+### Ingestion pipeline
 
-While LangChain and LangGraph are leading frameworks in this space, other tools such as **Haystack** and **LlamaIndex** are also evolving rapidly and are worth exploring in future iterations.
+1. Search PMC for publications matching a scientific topic.
+2. Identify available open-access PDFs and retrieve bibliographic metadata.
+3. Download or reuse a local PDF identified by its PMCID.
+4. Extract page text and remove bibliography sections.
+5. Split text into overlapping chunks (default: 1,000 characters, 200-character overlap).
+6. Generate OpenAI embeddings and upsert vectors with source metadata into Pinecone.
+7. Update the SQL article registry with the indexing status and chunk count.
 
----
+### Initial bulk ingestion
 
-## Final Note
+The bulk ingestion script is designed to seed the knowledge base independently of the web interface. Its initial focus is metabolic liver disease and related conditions.
 
-DataDoc shows how modern AI applications go beyond simple prompt–response systems.  
-By combining **retrieval, embeddings, vector databases, tools, and agent logic**, it is possible to build powerful, transparent research assistants tailored to real-world scientific workflows.
+| Research area | Target new publications |
+| --- | ---: |
+| MASLD, MAFLD and NAFLD | 30 |
+| Liver fibrosis and cirrhosis | 30 |
+| Type 2 diabetes and insulin resistance | 30 |
+| Obesity and metabolic syndrome | 30 |
+| MASLD and cardiovascular disease | 30 |
+| **Total** | **150** |
+
+Once `scripts/build_knowledge_base.py` is present, run a small test from the repository root:
+
+```powershell
+python -m scripts.build_knowledge_base --per-topic 1
+```
+
+Then start the full ingestion:
+
+```powershell
+python -m scripts.build_knowledge_base --per-topic 30
+```
+
+The script targets new articles, skips already indexed publications and uses extra search candidates to compensate for failures. The actual number indexed depends on available eligible PDFs. Re-running the script requests additional publications rather than restoring an exact previous quota. Avoid running multiple ingestion jobs concurrently. API usage can incur costs.
+
+### Adding publications through the UI
+
+Sign in as an administrator and open the ingestion page. Select a scientific topic, enter a publication count from 1 to 10 and submit the request. The existing pipeline adds eligible articles to the same configured knowledge base. The count is a search limit, not a guarantee of successful new indexing.
+
+### Checking indexing progress
+
+```sql
+SELECT status, COUNT(*) AS article_count,
+       SUM(chunk_count) AS total_chunks
+FROM dbo.articles
+GROUP BY status;
+```
+
+Inspect the configured namespace in Pinecone to confirm vector storage. One publication normally produces many vectors, so publication counts and vector counts are different.
+
+## Research workflow
+
+The research agent uses LangGraph to coordinate tools and state. Depending on the question, it can retrieve relevant chunks from Pinecone, search within a specific publication, obtain abstracts and consult external web sources. Retrieved evidence is used to generate a structured answer with citations.
+
+Example research questions:
+
+- What mechanisms link insulin resistance and MASLD?
+- What evidence connects liver fibrosis with cardiovascular risk?
+- How do recent studies describe non-invasive assessment of liver fibrosis?
+
+## Evaluation and testing
+
+Retrieval evaluation is centralized in `evaluation/`. It compares baseline semantic retrieval with diversified retrieval and supports relevance labeling and metric analysis. Evaluation questions and historical reports are kept separately from application code.
+
+```powershell
+python -m evaluation.evaluate_retrieval --strategy baseline
+python -m evaluation.evaluate_retrieval --strategy diversified
+```
+
+Evaluation results are written to `evaluation/results/`. Historical results should not be treated as measurements of a newly rebuilt knowledge base; run evaluation again after changing the corpus.
+
+Run backend tests from the repository root:
+
+```powershell
+python -m pytest -q
+```
+
+Run frontend checks from `frontend/`:
+
+```powershell
+npm run lint
+npm run build
+npm test
+```
+
+Browser end-to-end tests are available through `npm run test:e2e` after installing the required Playwright browsers and configuring the test environment.
+
+## Security and responsible use
+
+DataDoc includes authentication, role-based access, session management, trusted-origin checks and API hardening. Local development settings are not production security settings. Review the guidance in `setup/` before deployment.
+
+Automated literature retrieval uses PMC's Open Access Cloud Service. Respect article-specific licenses, attribution requirements and provider request limits. The initial bulk script is designed to select CC BY and CC0 publications with available PDFs. Open access does not automatically mean unrestricted reuse.
+
+DataDoc is a research and educational tool, not a clinical decision-support system. AI-generated answers and citations can contain errors and should be checked against original publications.
+
+## Current status and roadmap
+
+The core ingestion pipeline has been verified with a live test: two PMC publications were successfully indexed, producing 105 chunks with no reported failures. The larger initial corpus is being built; its final size and retrieval quality have not yet been verified.
+
+Next steps:
+
+- Complete and verify the initial scientific knowledge base.
+- Evaluate retrieval and citation quality on the expanded corpus.
+- Improve bulk ingestion retries, rate limiting and resumability.
+- Continue refining the research interface and operational monitoring.
+- Prepare and validate production deployment configuration.
+
+## References
+
+- [PubMed Central](https://pmc.ncbi.nlm.nih.gov/)
+- [PMC Cloud Service](https://pmc.ncbi.nlm.nih.gov/tools/pmcaws/)
+- [NCBI E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25501/)
+- [LangGraph](https://docs.langchain.com/)
+- [FastAPI](https://fastapi.tiangolo.com/)
+- [Pinecone](https://docs.pinecone.io/)
+- [OpenAI API](https://platform.openai.com/docs/)

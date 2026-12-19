@@ -1,0 +1,56 @@
+@layer components {
+/* ================================================
+     SYSTEM STATUS
+     ================================================ */
+
+  .status-banner {
+    @apply flex items-center gap-3
+           rounded-xl border border-border
+           bg-card p-4;
+  }
+
+  .status-icon-box {
+    @apply flex size-10 shrink-0 items-center
+           justify-center rounded-full bg-background;
+  }
+
+  .status-value {
+    @apply text-xl font-semibold capitalize;
+  }
+
+  .status-success {
+    @apply text-success;
+  }
+
+  .status-warning {
+    @apply text-warning;
+  }
+
+  .status-error {
+    @apply text-destructive;
+  }
+
+  .status-pending {
+    @apply text-muted-foreground;
+  }
+
+  .service-row {
+    @apply flex flex-wrap items-center
+           justify-between gap-3 py-2.5;
+  }
+
+  .service-info {
+    @apply flex min-w-0 items-center gap-3;
+  }
+
+  .service-status {
+    @apply flex items-center gap-1.5
+           text-xs font-medium capitalize;
+  }
+
+  .monitoring-footer {
+    @apply flex flex-wrap items-center
+           justify-between gap-2 text-xs
+           text-muted-foreground;
+  }
+}

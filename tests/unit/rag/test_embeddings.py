@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import Mock
 from langchain_core.documents import Document
-from src.rag import embeddings as m
+from backend.rag import embeddings as m
 
 @pytest.fixture
 def model(monkeypatch):

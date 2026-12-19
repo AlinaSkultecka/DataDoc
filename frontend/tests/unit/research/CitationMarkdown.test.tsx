@@ -14,7 +14,7 @@ import userEvent from "@testing-library/user-event";
 
 import {
   CitationMarkdown,
-} from "@/features/research/CitationMarkdown";
+} from "@/features/research/components/CitationMarkdown";
 
 describe("CitationMarkdown", () => {
   it("renders ordinary answer text", () => {

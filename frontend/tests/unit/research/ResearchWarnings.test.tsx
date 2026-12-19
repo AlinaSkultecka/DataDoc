@@ -7,7 +7,7 @@ import {
 
 import {
   ResearchWarnings,
-} from "@/features/research/ResearchWarnings";
+} from "@/features/research/components/ResearchWarnings";
 
 describe("ResearchWarnings", () => {
   it("renders nothing when warnings are empty", () => {

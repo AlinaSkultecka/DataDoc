@@ -18,7 +18,7 @@ import type {
 
 import {
   SupportingPassage,
-} from "@/features/research/SupportingPassage";
+} from "@/features/research/components/SupportingPassage";
 
 const passage: PassageData = {
   source_id: "S1",

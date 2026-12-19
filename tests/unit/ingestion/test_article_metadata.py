@@ -3,9 +3,9 @@ from unittest.mock import MagicMock, Mock
 import pandas as pd
 import pytest
 
-from src.agent.exceptions import ResearchProviderError
-from src.core.models import Article
-from src.ingestion import metadata
+from backend.agent.exceptions import ResearchProviderError
+from backend.core.models import Article
+from backend.ingestion import metadata
 
 
 @pytest.fixture

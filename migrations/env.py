@@ -2,8 +2,8 @@ from logging.config import fileConfig
 
 from alembic import context
 
-from src.core.database import get_engine
-from src.core.models import Base
+from backend.core.database import get_engine
+from backend.core.models import Base
 
 
 # Alembic configuration object.

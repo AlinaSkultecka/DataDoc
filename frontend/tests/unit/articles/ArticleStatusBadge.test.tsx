@@ -13,11 +13,12 @@ import {
   ArticleStatusBadge,
 } from "@/features/articles/components/ArticleStatusBadge";
 
+
 describe("ArticleStatusBadge", () => {
   it.each([
-    ["discovered", "Discovered"],
-    ["downloaded", "Downloaded"],
-    ["processed", "Processed"],
+    ["discovered", "Pending"],
+    ["downloaded", "Pending"],
+    ["processed", "Pending"],
     ["indexed", "Indexed"],
     ["failed", "Failed"],
   ] as const)(

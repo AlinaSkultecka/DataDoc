@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock, Mock
 import pytest
-from src.api.services import statistics_service as service
+from backend.api.services import statistics_service as service
 
 
 @pytest.mark.parametrize("vectors,match", [(510,True),(480,False),(None,None)])

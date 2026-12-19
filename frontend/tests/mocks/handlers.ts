@@ -2,7 +2,7 @@ import { http, HttpResponse } from "msw";
 
 import type {
   ArticleListResponse,
-} from "@/features/articles/api/articles";
+} from "@/api/articles";
 
 import type {
   StatisticsResponse,

@@ -5,16 +5,16 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.api.routers import research as research_router
+from backend.api.routers import research as research_router
 
-from src.api.schemas.research import (
+from backend.api.schemas.research import (
     ResearchResponse,
     ResearchTrace,
 )
 
-from src.api.services import research_service
+from backend.api.services import research_service
 
-from src.agent.citations import validate_citations
+from backend.agent.citations import validate_citations
 
 
 @pytest.fixture

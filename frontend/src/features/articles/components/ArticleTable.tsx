@@ -5,11 +5,10 @@ import {
   Library,
 } from "lucide-react";
 
-import type { Article } from "@/features/articles/api/articles";
+import type { Article } from "@/api/articles";
 
-import {
-  ArticleStatusBadge,
-} from "@/features/articles/components/ArticleStatusBadge";
+import { ArticleStatusBadge } from "./ArticleStatusBadge";
+
 
 interface ArticleTableProps {
   articles: Article[];
@@ -17,6 +16,8 @@ interface ArticleTableProps {
   onSelectArticle: (pmcid: string) => void;
 }
 
+
+// Format the indexing date in UTC.
 function formatDate(value: string | null | undefined) {
   if (!value) {
     return "—";
@@ -36,151 +37,182 @@ function formatDate(value: string | null | undefined) {
   }).format(date);
 }
 
+
 export function ArticleTable({
   articles,
   selectedPmcid,
   onSelectArticle,
 }: ArticleTableProps) {
+
+  // Empty search results.
   if (articles.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-xl border bg-card p-12 text-center">
-        <Library className="size-10 text-muted-foreground" />
+      <div className="article-empty-state">
 
-        <h3 className="font-semibold">
+        <Library className="size-8 text-muted-foreground" />
+
+        <h3 className="section-title">
           No publications found
         </h3>
 
-        <p className="max-w-sm text-sm text-muted-foreground">
+        <p className="muted-text">
           Try changing the search query or indexing status.
         </p>
+
       </div>
     );
   }
 
+
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[800px] text-left text-sm">
-          <thead className="border-b bg-secondary/40">
-            <tr className="text-xs text-muted-foreground">
-              <th scope="col" className="px-5 py-4 font-medium">
-                Publication
-              </th>
+    <div className="table-container">
 
-              <th scope="col" className="px-4 py-4 font-medium">
-                Status
-              </th>
+      <table className="data-table article-table">
 
-              <th scope="col" className="px-4 py-4 text-right font-medium">
-                Chunks
-              </th>
+        {/* Table headings */}
+        <thead>
+          <tr>
+            <th scope="col">
+              Publication
+            </th>
 
-              <th scope="col" className="px-4 py-4 font-medium">
-                PDF
-              </th>
+            <th scope="col">
+              Status
+            </th>
 
-              <th scope="col" className="px-4 py-4 font-medium">
-                Indexed date
-              </th>
+            <th scope="col" className="text-right">
+              Chunks
+            </th>
 
-              <th scope="col" className="px-4 py-4 font-medium">
-                Actions
-              </th>
-            </tr>
-          </thead>
+            <th scope="col">
+              PDF
+            </th>
 
-          <tbody className="divide-y divide-border">
-            {articles.map((article) => (
-              <tr
-                key={article.pmcid}
-                className={[
-                  "transition-colors hover:bg-secondary/30",
-                  selectedPmcid === article.pmcid
-                    ? "bg-primary/10"
-                    : "",
-                ].join(" ")}
-              >
-                <td className="max-w-md px-5 py-4">
-                  <div className="space-y-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onSelectArticle(article.pmcid)
-                      }
-                      className="text-left font-medium leading-relaxed hover:text-citation"
-                    >
-                      {article.title ||
-                        `Publication ${article.pmcid}`}
-                    </button>
+            <th scope="col">
+              Indexed date
+            </th>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs text-citation">
-                        {article.pmcid}
-                      </span>
+            <th scope="col">
+              Actions
+            </th>
+          </tr>
+        </thead>
 
-                      <a
-                        href={`https://pmc.ncbi.nlm.nih.gov/articles/${encodeURIComponent(article.pmcid)}/`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Open ${article.pmcid} in PubMed Central`}
-                        className="text-muted-foreground hover:text-citation"
-                      >
-                        <ExternalLink className="size-3.5" />
-                      </a>
-                    </div>
-                  </div>
-                </td>
 
-                <td className="px-4 py-4">
-                  <ArticleStatusBadge
-                    status={article.status}
-                  />
-                </td>
+        {/* Publication rows */}
+        <tbody>
+          {articles.map((article) => (
+            <tr
+              key={article.pmcid}
+              className={
+                selectedPmcid === article.pmcid
+                  ? "article-row-selected"
+                  : ""
+              }
+            >
 
-                <td className="px-4 py-4 text-right font-mono tabular-nums">
-                  {article.chunk_count.toLocaleString()}
-                </td>
+              {/* Publication title and identifier */}
+              <td className="article-publication-cell">
 
-                <td className="px-4 py-4">
-                  <div className="flex items-center gap-2 text-xs">
-                    <FileText
-                      className={
-                        article.pdf_available
-                          ? "size-4 text-success"
-                          : "size-4 text-muted-foreground"
-                      }
-                    />
+                <div className="space-y-1">
 
-                    <span className="text-muted-foreground">
-                      {article.pdf_available
-                        ? "Registered"
-                        : "None"}
-                    </span>
-                  </div>
-                </td>
-
-                <td className="whitespace-nowrap px-4 py-4 text-xs text-muted-foreground">
-                  {formatDate(article.indexed_at)}
-                </td>
-
-                <td className="px-4 py-4">
                   <button
                     type="button"
                     onClick={() =>
                       onSelectArticle(article.pmcid)
                     }
-                    aria-label={`View details for ${article.pmcid}`}
-                    className="inline-flex items-center gap-1 rounded-md border px-3 py-2 text-xs hover:border-primary"
+                    className="article-title-button"
                   >
-                    Details
-                    <ChevronRight className="size-3.5" />
+                    {article.title ||
+                      `Publication ${article.pmcid}`}
                   </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+
+                  <div className="article-identifier">
+
+                    <span className="citation-text font-mono">
+                      {article.pmcid}
+                    </span>
+
+                    <a
+                      href={`https://pmc.ncbi.nlm.nih.gov/articles/${encodeURIComponent(article.pmcid)}/`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Open ${article.pmcid} in PubMed Central`}
+                      className="article-external-link"
+                    >
+                      <ExternalLink className="size-3.5" />
+                    </a>
+
+                  </div>
+
+                </div>
+
+              </td>
+
+
+              {/* Indexing status */}
+              <td>
+                <ArticleStatusBadge
+                  status={article.status}
+                />
+              </td>
+
+
+              {/* Number of indexed chunks */}
+              <td className="text-right font-mono tabular-nums">
+                {article.chunk_count.toLocaleString()}
+              </td>
+
+
+              {/* PDF availability */}
+              <td>
+                <div className="article-pdf-status">
+
+                  <FileText
+                    className={`size-4 shrink-0 ${
+                      article.pdf_available
+                        ? "status-success"
+                        : "status-pending"
+                    }`}
+                  />
+
+                  <span>
+                    {article.pdf_available
+                      ? "Registered"
+                      : "None"}
+                  </span>
+
+                </div>
+              </td>
+
+
+              {/* Indexing date */}
+              <td className="helper-text whitespace-nowrap">
+                {formatDate(article.indexed_at)}
+              </td>
+
+
+              {/* Publication details */}
+              <td>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSelectArticle(article.pmcid)
+                  }
+                  aria-label={`View details for ${article.pmcid}`}
+                  className="article-action-button"
+                >
+                  Details
+                  <ChevronRight className="size-3.5" />
+                </button>
+              </td>
+
+            </tr>
+          ))}
+        </tbody>
+
+      </table>
+
     </div>
   );
 }

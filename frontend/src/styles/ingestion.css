@@ -1,0 +1,32 @@
+@layer components {
+/* ================================================
+     INGESTION DASHBOARD
+     ================================================ */
+
+  .mode-selector {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .mode-button {
+    @apply rounded-md border border-border
+           px-3 py-2 text-sm transition-colors;
+
+    @apply hover:bg-muted;
+
+    @apply focus-visible:outline-none
+           focus-visible:ring-2
+           focus-visible:ring-ring/50;
+
+    @apply disabled:opacity-50;
+  }
+
+  .mode-button[aria-pressed="true"] {
+    @apply border-primary bg-primary
+           text-primary-foreground;
+  }
+
+  .ingestion-summary {
+    @apply flex flex-wrap items-center gap-3
+           text-sm text-muted-foreground;
+  }
+}

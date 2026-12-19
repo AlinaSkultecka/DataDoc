@@ -1,6 +1,6 @@
 import pytest
 from langchain_core.documents import Document
-from src.ingestion.preprocessing import remove_references
+from backend.ingestion.preprocessing import remove_references
 
 @pytest.mark.parametrize("ratio", [0,1,-1])
 def test_invalid_ratio(ratio):

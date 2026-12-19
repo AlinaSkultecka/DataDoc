@@ -1,0 +1,236 @@
+@layer components {
+/* ================================================
+     SCIENTIFIC RESEARCH
+     ================================================ */
+
+  .research-form {
+    @apply space-y-4 rounded-xl border
+           border-border bg-card p-4;
+  }
+
+  .research-form-header {
+    @apply flex items-center gap-3;
+  }
+
+  .research-form-title {
+    @apply text-base font-semibold
+           text-foreground;
+  }
+
+  .research-form-description {
+    @apply mt-1 text-xs leading-relaxed
+           text-muted-foreground;
+  }
+
+  .character-counter {
+    @apply text-xs tabular-nums
+           text-muted-foreground;
+  }
+
+  .example-questions {
+    @apply space-y-2;
+  }
+
+  .example-question {
+    @apply w-full rounded-lg border border-border
+           bg-background/40 px-3 py-2
+           text-left text-xs leading-relaxed
+           text-foreground transition-colors;
+
+    @apply hover:border-primary hover:bg-accent/40;
+
+    @apply focus-visible:outline-none
+           focus-visible:ring-2
+           focus-visible:ring-ring/50;
+
+    @apply disabled:cursor-not-allowed
+           disabled:opacity-50;
+  }
+
+  .supporting-passage {
+    @apply rounded-md border border-border
+           bg-background p-3 text-xs
+           leading-relaxed text-muted-foreground;
+  }
+
+  .reference-active {
+    @apply border-primary bg-accent/20;
+  }
+
+/* =========================================
+     Research execution trace
+     ========================================= */
+
+  .research-trace {
+    @apply min-w-0 rounded-xl
+      border border-border bg-card;
+  }
+
+  .trace-summary {
+    @apply flex cursor-pointer list-none
+      items-center gap-3 rounded-xl p-4
+      transition-colors;
+
+    @apply hover:bg-accent/30;
+
+    @apply focus-visible:outline-none
+      focus-visible:ring-2
+      focus-visible:ring-ring/50;
+  }
+
+  .trace-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .trace-chevron {
+    @apply size-4 shrink-0
+      text-muted-foreground
+      transition-transform duration-200;
+  }
+
+  .research-trace[open] .trace-chevron {
+    @apply rotate-180;
+  }
+
+  .trace-content {
+    @apply space-y-3 border-t
+      border-border p-4;
+  }
+
+  .trace-metrics {
+    @apply grid grid-cols-1 gap-3
+      sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  .trace-metric-value {
+    @apply text-sm font-semibold
+      tabular-nums text-foreground;
+  }
+
+  .trace-information-title {
+    @apply text-sm font-medium
+      text-foreground;
+  }
+
+  .trace-query {
+    @apply break-words font-mono
+      text-xs leading-relaxed
+      text-muted-foreground;
+  }
+
+  /* =========================================
+     Research form additions
+     ========================================= */
+
+  .research-submit {
+    @apply h-9 gap-2 px-4 text-sm;
+  }
+
+  .example-question-content {
+    @apply flex items-center justify-between gap-3;
+  }
+
+  /* =========================================
+     Research answer
+     ========================================= */
+
+  .research-answer {
+    @apply min-w-0 space-y-4 rounded-xl
+           border border-border bg-card p-4;
+  }
+
+  .evidence-status {
+    @apply flex items-center gap-2
+           rounded-lg border px-3 py-2 text-sm;
+  }
+
+  .evidence-sufficient {
+    @apply border-success/20 bg-success/10
+           text-success;
+  }
+
+  .evidence-insufficient {
+    @apply border-warning/20 bg-warning/10
+           text-warning;
+  }
+
+  .answer-footer {
+    @apply space-y-2 border-t border-border pt-3;
+  }
+
+  .answer-statistics {
+    @apply flex flex-wrap items-center
+           gap-x-4 gap-y-2;
+  }
+
+  .answer-statistic {
+    @apply inline-flex items-center gap-1.5
+           text-xs text-muted-foreground;
+  }
+
+  /* =========================================
+     Scientific literature references
+     ========================================= */
+
+  .literature-references {
+    @apply min-w-0 space-y-3;
+  }
+
+  .reference-tags {
+    @apply flex flex-wrap items-center gap-1.5;
+  }
+
+  .reference-source-tag {
+    @apply rounded-md border border-primary/30
+           bg-primary/10 px-2 py-1
+           text-xs font-medium text-citation;
+  }
+
+  .reference-pmcid {
+    @apply rounded-md border border-border
+           bg-background px-2 py-1
+           font-mono text-xs text-muted-foreground;
+  }
+
+  .reference-doi {
+    @apply break-all text-xs
+           leading-relaxed text-muted-foreground;
+  }
+
+  .reference-links {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  .reference-discovery-tag {
+    @apply rounded-md bg-secondary
+           px-2 py-1 text-xs text-muted-foreground;
+  }
+
+  .reference-passages {
+    @apply space-y-2 border-t border-border pt-3;
+  }
+
+  .reference-passage-header {
+    @apply flex items-center gap-2;
+  }
+
+  .literature-panel {
+    @apply min-w-0 space-y-3 rounded-xl
+           border border-border bg-card p-3;
+  }
+
+  .reference-card {
+    @apply min-w-0 space-y-3 rounded-lg
+           border border-border bg-background/40 p-3;
+  }
+
+  .reference-title {
+    @apply break-words text-sm font-semibold
+           leading-relaxed text-foreground;
+  }
+
+  .reference-metadata {
+    @apply break-words text-xs leading-relaxed
+           text-muted-foreground;
+  }
+}

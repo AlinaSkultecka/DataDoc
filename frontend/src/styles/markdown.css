@@ -1,0 +1,155 @@
+/* ==================================================
+   SCIENTIFIC RESEARCH ANSWER TYPOGRAPHY
+   ================================================== */
+
+.research-markdown {
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* Paragraph spacing */
+
+.research-markdown > * + * {
+  margin-top: 0.75rem;
+}
+
+/* Headings */
+
+.research-markdown h1,
+.research-markdown h2,
+.research-markdown h3,
+.research-markdown h4,
+.research-markdown h5,
+.research-markdown h6 {
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.research-markdown h1 {
+  font-size: 1.25rem;
+}
+
+.research-markdown h2 {
+  font-size: 1.125rem;
+}
+
+.research-markdown h3 {
+  font-size: 1rem;
+}
+
+.research-markdown h4,
+.research-markdown h5,
+.research-markdown h6 {
+  font-size: 0.875rem;
+}
+
+.research-markdown > :first-child {
+  margin-top: 0;
+}
+
+/* Lists */
+
+.research-markdown ul {
+  list-style-type: disc;
+  padding-left: 1.25rem;
+}
+
+.research-markdown ol {
+  list-style-type: decimal;
+  padding-left: 1.25rem;
+}
+
+.research-markdown li {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.research-markdown li::marker {
+  color: var(--citation);
+}
+
+/* Text emphasis */
+
+.research-markdown strong {
+  font-weight: 600;
+}
+
+/* Scientific citations and links */
+
+.research-markdown a {
+  color: var(--citation);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.research-markdown a:hover {
+  color: var(--foreground);
+}
+
+/* Supporting quotations */
+
+.research-markdown blockquote {
+  border-left: 3px solid var(--primary);
+  padding: 0.5rem 0.75rem;
+  background: var(--background);
+  color: var(--muted-foreground);
+  border-radius: 0 0.375rem 0.375rem 0;
+}
+
+/* Inline code */
+
+.research-markdown code {
+  background: var(--secondary);
+  border-radius: 0.25rem;
+  padding: 0.125rem 0.3rem;
+  font-size: 0.85em;
+}
+
+/* Code blocks */
+
+.research-markdown pre {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  overflow-x: auto;
+}
+
+.research-markdown pre code {
+  background: transparent;
+  padding: 0;
+}
+
+/* Scientific tables */
+
+.research-markdown table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.research-markdown th,
+.research-markdown td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+}
+
+.research-markdown th {
+  background: var(--secondary);
+  font-weight: 600;
+}
+
+/* Horizontal separators */
+
+.research-markdown hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 1rem 0;
+}

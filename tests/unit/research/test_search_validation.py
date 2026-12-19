@@ -1,6 +1,6 @@
 import pytest
 
-from src.agent.search_validation import validate_search_query
+from backend.agent.search_validation import validate_search_query
 
 
 @pytest.mark.parametrize(

@@ -1,8 +1,8 @@
 from unittest.mock import Mock
 import pytest
 from fastapi.testclient import TestClient
-from src.api.main import create_app
-from src.api.routers import health, ingestion
+from backend.api.main import create_app
+from backend.api.routers import health, ingestion
 
 @pytest.mark.parametrize("fixture,origin,expected", [
     ("anonymous_client", "http://127.0.0.1:5173", 401),

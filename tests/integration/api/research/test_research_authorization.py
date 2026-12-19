@@ -5,15 +5,15 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.api.routers import research as research_router
+from backend.api.routers import research as research_router
 
-from src.api.schemas.research import (
+from backend.api.schemas.research import (
     ResearchResponse,
     ResearchTrace,
 )
 
-from src.security.cookies import SESSION_COOKIE_NAME
-from src.security.tokens import generate_session_token
+from backend.security.cookies import SESSION_COOKIE_NAME
+from backend.security.tokens import generate_session_token
 
 
 RESEARCH_URL = "/api/v1/research"

@@ -1,6 +1,6 @@
 from unittest.mock import Mock
 import pytest
-from src.ingestion import ingestion
+from backend.ingestion import ingestion
 
 
 def test_page_metadata(monkeypatch,tmp_path):

@@ -1,31 +1,39 @@
-import type { Article } from "@/features/articles/api/articles";
+import type { Article } from "@/api/articles";
+
 
 interface ArticleStatusBadgeProps {
   status: Article["status"];
 }
 
+
+// Map backend statuses to simplified UI statuses.
 const statusConfig = {
   discovered: {
-    label: "Discovered",
-    className: "bg-secondary text-muted-foreground",
+    label: "Pending",
+    className: "publication-pending",
   },
+
   downloaded: {
-    label: "Downloaded",
-    className: "bg-info/10 text-info",
+    label: "Pending",
+    className: "publication-pending",
   },
+
   processed: {
-    label: "Processed",
-    className: "bg-warning/10 text-warning",
+    label: "Pending",
+    className: "publication-pending",
   },
+
   indexed: {
     label: "Indexed",
-    className: "bg-success/10 text-success",
+    className: "publication-indexed",
   },
+
   failed: {
     label: "Failed",
-    className: "bg-destructive/10 text-destructive",
+    className: "publication-failed",
   },
 };
+
 
 export function ArticleStatusBadge({
   status,
@@ -34,7 +42,7 @@ export function ArticleStatusBadge({
 
   return (
     <span
-      className={`inline-flex rounded-md px-2 py-1 text-xs font-medium ${config.className}`}
+      className={`publication-badge ${config.className}`}
     >
       {config.label}
     </span>

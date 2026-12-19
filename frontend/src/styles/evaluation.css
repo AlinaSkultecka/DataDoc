@@ -1,0 +1,67 @@
+@layer components {
+/* ================================================
+     RETRIEVAL EVALUATION
+     ================================================ */
+
+  .metric-card {
+    @apply flex min-w-0 flex-col gap-2
+           rounded-xl border border-border
+           bg-card p-4;
+  }
+
+  .metric-header {
+    @apply flex items-center gap-2;
+  }
+
+  .metric-title {
+    @apply text-xs font-medium text-foreground;
+  }
+
+  .metric-value {
+    @apply text-2xl font-semibold
+           tabular-nums text-foreground;
+  }
+
+  .metric-definition {
+    @apply text-xs leading-relaxed
+           text-muted-foreground;
+  }
+
+  .metric-interpretation {
+    @apply mt-auto text-xs leading-relaxed
+           text-citation;
+  }
+
+  .metric-progress {
+    @apply h-2 overflow-hidden
+           rounded-full bg-muted;
+  }
+
+  .metric-progress-fill {
+    @apply h-full rounded-full;
+  }
+
+  .progress-baseline {
+    @apply bg-chart-1;
+  }
+
+  .progress-diversified {
+    @apply bg-slate-500;
+  }
+
+  .strategy-card {
+    @apply flex min-w-0 flex-col gap-3
+           rounded-lg border border-border
+           bg-background/40 p-3;
+  }
+
+  .strategy-value {
+    @apply text-xl font-semibold
+           tabular-nums text-foreground;
+  }
+
+  .evaluation-limitations {
+    @apply space-y-1 rounded-xl
+           border border-border p-3;
+  }
+}

@@ -6,7 +6,7 @@ import userEvent from "@testing-library/user-event";
 
 import {
   LiteratureReferences,
-} from "@/features/research/LiteratureReferences";
+} from "@/features/research/components/LiteratureReferences";
 
 import {
   exampleSource,

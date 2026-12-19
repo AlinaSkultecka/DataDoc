@@ -3,13 +3,13 @@ import pandas as pd
 
 from unittest.mock import patch
 
-from src.agent.exceptions import ResearchProviderError
+from backend.agent.exceptions import ResearchProviderError
 
-from src.agent.external_research import (
+from backend.agent.external_research import (
     retrieve_pmc_evidence,
 )
 
-from src.agent.nodes import (
+from backend.agent.nodes import (
     retrieve_external_documents,
     combine_evidence,
     reassess_evidence,
@@ -19,7 +19,7 @@ from src.agent.nodes import (
     insufficient_evidence,
 )
 
-from src.agent.graph import (
+from backend.agent.graph import (
     route_after_reassessment,
     route_after_final_assessment,
 )
@@ -76,7 +76,7 @@ def test_external_provider_failure(local_chunk):
     }
 
     with patch(
-        "src.agent.nodes.search_external_articles",
+        "backend.agent.nodes.search_external_articles",
         side_effect=ResearchProviderError(
             provider="pmc",
             message="Research request timed out",
@@ -153,7 +153,7 @@ def test_web_provider_failure(local_chunk):
     }
 
     with patch(
-        "src.agent.nodes.search_web_articles",
+        "backend.agent.nodes.search_web_articles",
         side_effect=ResearchProviderError(
             provider="serpapi",
             message="Search request timed out",
@@ -230,11 +230,11 @@ def test_partial_abstract_failure(article_metadata):
     errors = []
 
     with patch(
-        "src.agent.external_research.pmc_esummary",
+        "backend.agent.external_research.pmc_esummary",
         return_value=article_metadata,
     ):
         with patch(
-            "src.agent.external_research.fetch_pmc_abstract",
+            "backend.agent.external_research.fetch_pmc_abstract",
             side_effect=[
                 "First scientific abstract.",
                 ResearchProviderError(
@@ -272,11 +272,11 @@ def test_partial_abstract_failure(article_metadata):
 def test_all_abstract_requests_fail(article_metadata):
 
     with patch(
-        "src.agent.external_research.pmc_esummary",
+        "backend.agent.external_research.pmc_esummary",
         return_value=article_metadata,
     ):
         with patch(
-            "src.agent.external_research.fetch_pmc_abstract",
+            "backend.agent.external_research.fetch_pmc_abstract",
             side_effect=ResearchProviderError(
                 provider="pmc",
                 message="Research request timed out",
@@ -305,7 +305,7 @@ def test_partial_failure_still_assesses_evidence():
     }
 
     with patch(
-        "src.agent.nodes.assess_evidence",
+        "backend.agent.nodes.assess_evidence",
         return_value={
             "evidence_sufficient": True,
             "evidence_reason": "Evidence is sufficient.",
@@ -340,7 +340,7 @@ def test_web_research_recovers_after_pmc_failure(
     }
 
     with patch(
-        "src.agent.nodes.search_web_articles",
+        "backend.agent.nodes.search_web_articles",
         return_value=[web_chunk],
     ):
         state.update(
@@ -359,7 +359,7 @@ def test_web_research_recovers_after_pmc_failure(
     ]
 
     with patch(
-        "src.agent.nodes.assess_evidence",
+        "backend.agent.nodes.assess_evidence",
         return_value={
             "evidence_sufficient": True,
             "evidence_reason": "Evidence is sufficient.",

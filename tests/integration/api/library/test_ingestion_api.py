@@ -1,7 +1,7 @@
 from unittest.mock import Mock
 import pytest
-from src.api.routers import ingestion
-from src.api.services.ingestion_service import IngestionBusyError
+from backend.api.routers import ingestion
+from backend.api.services.ingestion_service import IngestionBusyError
 
 @pytest.fixture
 def client(admin_client):

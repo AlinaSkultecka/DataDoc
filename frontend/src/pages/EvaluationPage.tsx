@@ -1,11 +1,240 @@
-import { snapshot } from "@/data/retrievalSnapshot";
-const percent = (n: number) => `${(n * 100).toFixed(2)}%`;
+import {
+  Target,
+  ListOrdered,
+  Library,
+  Timer,
+  BarChart3,
+  Info,
+} from "lucide-react";
+
+
+// Historical baseline retrieval metrics.
+const metrics = [
+  {
+    name: "Hit rate @ 5",
+    value: "100.00%",
+    icon: Target,
+    definition:
+      "Questions with at least one expected article in the top five results.",
+    interpretation:
+      "13 of 13 answerable questions.",
+  },
+  {
+    name: "MRR @ 5",
+    value: "1.000",
+    icon: ListOrdered,
+    definition:
+      "Measures the ranking of the first expected article.",
+    interpretation:
+      "First position for every answerable question.",
+  },
+  {
+    name: "Article coverage",
+    value: "92.31%",
+    icon: Library,
+    definition:
+      "Average percentage of expected articles retrieved per answerable question.",
+    interpretation:
+      "Most expected articles retrieved.",
+  },
+  {
+    name: "Mean latency",
+    value: "1.029 s",
+    icon: Timer,
+    definition:
+      "Average time required to retrieve scientific passages.",
+    interpretation:
+      "Excludes answer generation.",
+  },
+];
+
+
+// Historical chunk relevance results.
+const relevanceResults = [
+  {
+    name: "Baseline",
+    percentage: 63.08,
+    relevantChunks: 41,
+    totalChunks: 65,
+    color: "progress-baseline",
+    definition:
+      "Retrieves passages based on semantic similarity to the research question.",
+    interpretation:
+      "Approximately 6 out of 10 passages were relevant.",
+  },
+  {
+    name: "Diversified",
+    percentage: 52.31,
+    relevantChunks: 34,
+    totalChunks: 65,
+    color: "progress-diversified",
+    definition:
+      "Encourages evidence from different publications while maintaining relevance.",
+    interpretation:
+      "Approximately 5 out of 10 passages were relevant.",
+  },
+];
+
+
 export function EvaluationPage() {
-  const s = snapshot.summary;
-  return <div className="space-y-6"><header><h1 className="text-3xl font-semibold">Retrieval evaluation</h1><p className="text-muted-foreground">Historical benchmark — not a live evaluation.</p></header>
-    <section className="rounded-xl border bg-card p-5 space-y-2"><h2 className="font-semibold">Benchmark context</h2><p>Namespace: {snapshot.namespace}</p><p>Baseline run: {new Date(snapshot.evaluatedAt).toLocaleString()}</p><p>{s.total_questions} questions · {s.answerable_questions} answerable · {s.unanswerable_questions} unanswerable · top {s.top_k} chunks</p><p className="text-sm text-muted-foreground">The corpus may have changed since this run. These results do not measure current answer accuracy.</p></section>
-    <section className="space-y-3"><h2 className="text-xl font-semibold">Baseline retrieval metrics</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{[["Hit rate @ 5",percent(s.hit_rate_at_k)],["MRR @ 5",s.mrr_at_k.toFixed(3)],["Article coverage",percent(s.mean_article_coverage)],["Mean latency",`${s.average_latency_seconds.toFixed(3)} s`]].map(([label,value]) => <div key={label} className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">{label}</p><p className="text-2xl font-semibold">{value}</p></div>)}</div><p className="text-sm text-muted-foreground">Diversified hit rate, MRR, coverage and latency are not displayed because its raw benchmark report was not available in this export.</p></section>
-    <section className="rounded-xl border bg-card p-5 space-y-5"><h2 className="text-xl font-semibold">Chunk relevance comparison</h2><p className="text-sm text-muted-foreground">LLM-assisted labels; partial evidence accepted; human verification pending. Unanswerable questions excluded from relevance precision.</p>{snapshot.labels.map(row => <div key={row.strategy} className="space-y-2"><div className="flex justify-between"><span className="capitalize">{row.strategy}</span><span>{row.relevant}/{row.chunks} · {percent(row.relevant/row.chunks)}</span></div><div className="h-3 rounded-full bg-muted" role="meter" aria-label={`${row.strategy} labeled relevance`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={row.relevant/row.chunks*100}><div className="h-full rounded-full bg-primary" style={{width:percent(row.relevant/row.chunks)}}/></div><p className="text-xs text-muted-foreground">Bibliography chunks: {row.bibliography}/{row.allChunks} (all questions) · Run: {new Date(row.evaluatedAt).toLocaleString()}</p></div>)}</section>
-    <section className="rounded-xl border bg-card p-5 space-y-2"><h2 className="font-semibold">Metric definitions</h2><p>Hit rate: proportion of answerable questions with an expected article retrieved.</p><p>MRR: mean reciprocal rank of the first expected article.</p><p>Article coverage: fraction of expected articles retrieved, averaged over answerable questions.</p><p>Chunk relevance: fraction of retrieved chunks labeled relevant; not independently verified.</p></section>
-  </div>;
+  return (
+    <div className="page-container">
+
+      {/* Page header */}
+      <header>
+        <h1 className="page-title">
+          Baseline retrieval performance
+        </h1>
+
+        <p className="page-description">
+          Historical benchmark results · Top 5 retrieved chunks
+        </p>
+      </header>
+
+
+      {/* Main retrieval metrics */}
+      <section className="grid-four">
+        {metrics.map((metric) => {
+          const Icon = metric.icon;
+
+          return (
+            <article
+              key={metric.name}
+              className="metric-card"
+            >
+              {/* Metric icon and title */}
+              <div className="metric-header">
+                <div className="icon-box">
+                  <Icon className="section-icon" />
+                </div>
+
+                <h2 className="metric-title">
+                  {metric.name}
+                </h2>
+              </div>
+
+              {/* Metric value */}
+              <p className="metric-value">
+                {metric.value}
+              </p>
+
+              <div className="section-divider" />
+
+              {/* Metric definition */}
+              <p className="metric-definition">
+                {metric.definition}
+              </p>
+
+              {/* Result interpretation */}
+              <p className="metric-interpretation">
+                {metric.interpretation}
+              </p>
+            </article>
+          );
+        })}
+      </section>
+
+
+      {/* Chunk relevance comparison */}
+      <section className="panel space-y-3">
+
+        {/* Section header */}
+        <div className="metric-header">
+          <div className="icon-box">
+            <BarChart3 className="section-icon" />
+          </div>
+
+          <h2 className="section-title">
+            Chunk relevance comparison
+          </h2>
+        </div>
+
+        <p className="muted-text">
+          Percentage of retrieved passages labeled relevant to
+          answerable research questions. Higher is better.
+        </p>
+
+
+        {/* Retrieval strategy comparison */}
+        <div className="grid-two">
+          {relevanceResults.map((result) => (
+            <article
+              key={result.name}
+              className="strategy-card"
+            >
+              {/* Strategy name and percentage */}
+              <div className="form-actions">
+                <h3 className="form-label">
+                  {result.name}
+                </h3>
+
+                <span className="strategy-value">
+                  {result.percentage.toFixed(2)}%
+                </span>
+              </div>
+
+              {/* Relevance progress bar */}
+              <div
+                role="progressbar"
+                aria-label={`${result.name} chunk relevance`}
+                aria-valuenow={result.percentage}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="metric-progress"
+              >
+                <div
+                  className={`metric-progress-fill ${result.color}`}
+                  style={{
+                    width: `${result.percentage}%`,
+                  }}
+                />
+              </div>
+
+              {/* Relevant chunk count */}
+              <p className="helper-text">
+                {result.relevantChunks} of{" "}
+                {result.totalChunks} relevant chunks
+              </p>
+
+              <div className="section-divider" />
+
+              {/* Retrieval strategy definition */}
+              <p className="metric-definition">
+                {result.definition}
+              </p>
+
+              {/* Result interpretation */}
+              <p className="metric-interpretation">
+                {result.interpretation}
+              </p>
+            </article>
+          ))}
+        </div>
+
+        {/* Evaluation sample size */}
+        <p className="helper-text">
+          13 answerable questions × 5 retrieved chunks per strategy.
+        </p>
+      </section>
+
+
+      {/* Evaluation limitations */}
+      <section className="evaluation-limitations">
+        <div className="metric-header">
+          <Info className="size-4 text-muted-foreground" />
+
+          <h2 className="metric-title">
+            Evaluation limitations
+          </h2>
+        </div>
+
+        <p className="muted-text">
+          Historical results. Relevance labels require human
+          verification. Retrieval performance does not measure
+          answer accuracy.
+        </p>
+      </section>
+
+    </div>
+  );
 }

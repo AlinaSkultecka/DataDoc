@@ -1,0 +1,237 @@
+@layer components {
+/* ================================================
+     PAGE LAYOUT
+     ================================================ */
+
+  .page-container {
+    @apply mx-auto w-full max-w-7xl space-y-4;
+  }
+
+  .page-container-narrow {
+  @apply mx-auto w-full max-w-7xl space-y-4;
+  }
+
+  .page-container-wide {
+    @apply mx-auto w-full max-w-[1600px] space-y-4;
+  }
+
+  .page-header {
+    @apply flex flex-wrap items-center
+           justify-between gap-3;
+  }
+
+  .page-title {
+    @apply text-xl font-semibold
+           tracking-tight text-foreground;
+  }
+
+  .page-description {
+    @apply mt-1 text-xs leading-relaxed
+           text-muted-foreground;
+  }
+}
+
+/* =========================================
+   APPLICATION LAYOUT
+   ========================================= */
+
+.app-layout {
+  @apply min-h-screen bg-background;
+}
+
+.app-workspace {
+  @apply min-h-screen min-w-0 lg:pl-64;
+}
+
+.app-content {
+  @apply mx-auto w-full min-w-0
+         p-4 md:p-5 lg:p-6;
+}
+
+/* ================================================
+   APPLICATION SIDEBAR
+   ================================================ */
+
+.sidebar-backdrop {
+  @apply fixed inset-0 z-40
+         bg-black/60 lg:hidden;
+}
+
+.app-sidebar {
+  @apply fixed inset-y-0 left-0 z-50
+         flex w-64 flex-col
+         border-r border-sidebar-border
+         bg-sidebar text-sidebar-foreground
+         transition-transform duration-200
+         motion-reduce:transition-none;
+}
+
+.sidebar-open {
+  @apply translate-x-0;
+}
+
+.sidebar-closed {
+  @apply -translate-x-full lg:translate-x-0;
+}
+
+/* Sidebar branding */
+
+.sidebar-brand {
+  @apply shrink-0 border-b
+         border-sidebar-border p-5;
+}
+
+.sidebar-brand-header {
+  @apply flex items-center gap-3;
+}
+
+.sidebar-logo {
+  @apply rounded-lg bg-primary p-2;
+}
+
+.sidebar-logo-icon {
+  @apply size-6 text-primary-foreground;
+}
+
+.sidebar-brand-title {
+  @apply text-xl font-semibold
+         tracking-tight text-foreground;
+}
+
+.sidebar-brand-description {
+  @apply mt-2 text-xs text-muted-foreground;
+}
+
+/* Sidebar navigation */
+
+.sidebar-navigation {
+  @apply min-h-0 flex-1 space-y-5
+         overflow-y-auto p-3;
+}
+
+.sidebar-nav-group {
+  @apply space-y-2;
+}
+
+.sidebar-nav-heading {
+  @apply px-3 text-xs font-medium
+         uppercase tracking-wider
+         text-muted-foreground;
+}
+
+.sidebar-nav-items {
+  @apply space-y-1;
+}
+
+.sidebar-nav-link {
+  @apply flex items-center gap-3
+         rounded-lg px-3 py-2.5
+         text-sm font-medium
+         transition-colors;
+
+  @apply focus-visible:outline-none
+         focus-visible:ring-2
+         focus-visible:ring-ring/50;
+}
+
+.sidebar-nav-link-active {
+  @apply bg-sidebar-primary
+         text-sidebar-primary-foreground;
+}
+
+.sidebar-nav-link-inactive {
+  @apply hover:bg-sidebar-accent
+         hover:text-sidebar-accent-foreground;
+}
+
+.sidebar-nav-icon {
+  @apply size-4 shrink-0;
+}
+
+/* Knowledge pool */
+
+.sidebar-knowledge {
+  @apply shrink-0 space-y-3
+         border-t border-sidebar-border p-5;
+}
+
+.sidebar-section-heading {
+  @apply text-xs font-medium
+         uppercase tracking-wider
+         text-muted-foreground;
+}
+
+.sidebar-statistics {
+  @apply grid grid-cols-2 gap-3;
+}
+
+.sidebar-statistic-value {
+  @apply text-2xl font-semibold
+         tabular-nums text-foreground;
+}
+
+.sidebar-statistics-message {
+  @apply text-xs text-muted-foreground;
+}
+
+.sidebar-statistics-error {
+  @apply text-xs text-warning;
+}
+
+.sidebar-statistics-status {
+  @apply flex items-center gap-2;
+}
+
+/* Sidebar footer */
+
+.sidebar-footer {
+  @apply shrink-0 border-t
+         border-sidebar-border px-5 py-3;
+}
+
+/* ================================================
+   APPLICATION HEADER
+   ================================================ */
+
+.app-header {
+  @apply sticky top-0 z-30
+         flex min-h-14 items-center gap-3
+         border-b border-border
+         bg-background px-4 py-2 md:px-5 lg:px-6;
+}
+
+/* Page breadcrumb */
+
+.header-breadcrumb {
+  @apply flex min-w-0 items-center gap-2 text-sm;
+}
+
+.header-workspace-label {
+  @apply hidden text-muted-foreground sm:inline;
+}
+
+.header-chevron {
+  @apply hidden size-4 shrink-0
+         text-muted-foreground sm:block;
+}
+
+.header-page-title {
+  @apply min-w-0 truncate
+         font-medium text-foreground;
+}
+
+/* User account */
+
+.header-account {
+  @apply ml-auto flex min-w-0
+         items-center gap-3;
+}
+
+.header-user {
+  @apply hidden truncate text-xs
+         text-muted-foreground md:inline;
+}
+
+.header-error {
+  @apply break-words text-xs text-destructive;
+}

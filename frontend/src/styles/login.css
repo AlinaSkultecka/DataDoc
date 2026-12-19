@@ -1,0 +1,57 @@
+@layer components {
+/* ================================================
+     LOGIN PAGE
+     ================================================ */
+
+  .login-page {
+    @apply flex min-h-screen items-center
+           justify-center bg-background p-6;
+  }
+
+  .login-card {
+    @apply w-full max-w-md space-y-4
+           rounded-xl border border-border
+           bg-card p-6 shadow-xl;
+  }
+
+  .login-header {
+    @apply space-y-2;
+  }
+
+  .login-icon {
+    @apply size-8 text-citation;
+  }
+
+  .login-title {
+    @apply text-2xl font-semibold
+           tracking-tight text-foreground;
+  }
+
+  .login-description {
+    @apply text-sm leading-relaxed
+           text-muted-foreground;
+  }
+
+  .login-submit {
+    @apply inline-flex w-full items-center
+           justify-center gap-2 rounded-lg
+           bg-primary px-4 py-2.5
+           text-sm font-medium
+           text-primary-foreground
+           transition-colors;
+
+    @apply hover:bg-primary/90;
+
+    @apply focus-visible:outline-none
+           focus-visible:ring-2
+           focus-visible:ring-ring/50;
+
+    @apply disabled:cursor-not-allowed
+           disabled:opacity-50;
+  }
+
+  .login-footer {
+    @apply text-center text-xs
+           leading-relaxed text-muted-foreground;
+  }
+}

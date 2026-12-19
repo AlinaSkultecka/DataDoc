@@ -1,4 +1,8 @@
-import { describe, expect, it } from "vitest";
+import {
+  describe,
+  expect,
+  it,
+} from "vitest";
 
 import {
   screen,
@@ -8,24 +12,25 @@ import {
 
 import userEvent from "@testing-library/user-event";
 
-import { http, HttpResponse } from "msw";
-
-import { ArticlesPage } from "@/features/articles/ArticlesPage";
-
 import {
-  renderWithProviders,
-} from "@tests/test-utils";
+  http,
+  HttpResponse,
+} from "msw";
+
+import { ArticlesPage } from "@/pages/ArticlesPage";
+
+import { renderWithProviders } from "@tests/test-utils";
+import { server } from "@tests/mocks/server";
+import { API_URL } from "@tests/mocks/handlers";
 
 import {
   indexedArticle,
   failedArticle,
 } from "@tests/fixtures/articles";
 
-import { server } from "@tests/mocks/server";
-
-import { API_URL } from "@tests/mocks/handlers";
 
 describe("ArticlesPage integration", () => {
+
   it("loads the article library", async () => {
     renderWithProviders(<ArticlesPage />);
 
@@ -46,6 +51,7 @@ describe("ArticlesPage integration", () => {
     ).toBeInTheDocument();
   });
 
+
   it("loads publication statistics", async () => {
     renderWithProviders(<ArticlesPage />);
 
@@ -60,6 +66,7 @@ describe("ArticlesPage integration", () => {
     ).toBeInTheDocument();
   });
 
+
   it("searches publications by PMCID", async () => {
     const user = userEvent.setup();
 
@@ -67,8 +74,9 @@ describe("ArticlesPage integration", () => {
 
     await screen.findByText(indexedArticle.title!);
 
+    // Search using the publication search input.
     await user.type(
-      screen.getByRole("textbox", {
+      screen.getByRole("searchbox", {
         name: "Search publications",
       }),
       indexedArticle.pmcid,
@@ -80,12 +88,14 @@ describe("ArticlesPage integration", () => {
       ).toBeInTheDocument();
     });
 
+    // Verify that unrelated publications are excluded.
     expect(
       screen.queryByText(
         `Publication ${failedArticle.pmcid}`,
       ),
     ).not.toBeInTheDocument();
   });
+
 
   it("filters publications by indexing status", async () => {
     const user = userEvent.setup();
@@ -114,6 +124,7 @@ describe("ArticlesPage integration", () => {
     ).toBeInTheDocument();
   });
 
+
   it("handles empty search results", async () => {
     const user = userEvent.setup();
 
@@ -122,7 +133,7 @@ describe("ArticlesPage integration", () => {
     await screen.findByText(indexedArticle.title!);
 
     await user.type(
-      screen.getByRole("textbox", {
+      screen.getByRole("searchbox", {
         name: "Search publications",
       }),
       "NONEXISTENT",
@@ -134,6 +145,7 @@ describe("ArticlesPage integration", () => {
       ),
     ).toBeInTheDocument();
   });
+
 
   it("resets active filters", async () => {
     const user = userEvent.setup();
@@ -166,6 +178,7 @@ describe("ArticlesPage integration", () => {
     ).toBeInTheDocument();
   });
 
+
   it("loads individual publication details", async () => {
     const user = userEvent.setup();
 
@@ -191,6 +204,7 @@ describe("ArticlesPage integration", () => {
       }),
     ).toBeInTheDocument();
   });
+
 
   it("closes publication details", async () => {
     const user = userEvent.setup();
@@ -222,6 +236,7 @@ describe("ArticlesPage integration", () => {
     ).not.toBeInTheDocument();
   });
 
+
   it("handles article API failures", async () => {
     server.use(
       http.get(
@@ -231,7 +246,9 @@ describe("ArticlesPage integration", () => {
             {
               detail: "Article service unavailable.",
             },
-            { status: 500 },
+            {
+              status: 500,
+            },
           );
         },
       ),
@@ -251,4 +268,5 @@ describe("ArticlesPage integration", () => {
       ),
     ).toBeInTheDocument();
   });
+
 });

@@ -8,8 +8,8 @@ from fastapi.testclient import TestClient
 
 from sqlalchemy.orm import Session
 
-from src.api.main import create_app
-from src.api.dependencies.auth import get_db
+from backend.api.main import create_app
+from backend.api.dependencies.auth import get_db
 
 
 ORIGIN = "http://127.0.0.1:5173"
@@ -218,7 +218,7 @@ def test_validation_error_is_not_cached(client):
 def test_internal_error_is_not_cached(client):
 
     with patch(
-        "src.api.routers.auth.login_user",
+        "backend.api.routers.auth.login_user",
         side_effect=RuntimeError(
             "Synthetic internal failure"
         ),

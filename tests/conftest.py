@@ -10,14 +10,14 @@ from fastapi.testclient import TestClient
 
 from sqlalchemy.orm import Session
 
-from src.api.main import create_app
+from backend.api.main import create_app
 
-from src.api.dependencies import auth
+from backend.api.dependencies import auth
 
-from src.core.models import User
+from backend.core.models import User
 
-from src.security.cookies import SESSION_COOKIE_NAME
-from src.security.tokens import generate_session_token
+from backend.security.cookies import SESSION_COOKIE_NAME
+from backend.security.tokens import generate_session_token
 
 
 TEST_ORIGIN = "http://127.0.0.1:5173"

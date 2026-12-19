@@ -1,29 +1,37 @@
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
 
-import { Sidebar } from "@/components/layout/Sidebar";
-import { Header } from "@/components/layout/Header";
+import { Sidebar } from "@/layouts/Sidebar";
+import { Header } from "@/layouts/Header";
+
 
 export function AppLayout() {
-  const [sidebarOpen, setSidebarOpen] =
-    useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="app-layout">
+
+      {/* Application sidebar */}
       <Sidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
       />
 
-      <div className="min-h-screen lg:pl-64">
+      {/* Main application workspace */}
+      <div className="app-workspace">
+
+        {/* Application header */}
         <Header
           onMenuClick={() => setSidebarOpen(true)}
         />
 
-        <main className="mx-auto max-w-7xl p-4 md:p-6 lg:p-8">
+        {/* Current application page */}
+        <main className="app-content">
           <Outlet />
         </main>
+
       </div>
+
     </div>
   );
 }

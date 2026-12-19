@@ -1,0 +1,20 @@
+@layer components {
+/* ================================================
+     USER MANAGEMENT
+     ================================================ */
+
+  .role-admin {
+    @apply rounded-md bg-accent px-2.5 py-1
+           text-xs font-medium text-citation;
+  }
+
+  .role-user {
+    @apply rounded-md bg-muted px-2.5 py-1
+           text-xs text-muted-foreground;
+  }
+
+  .account-status {
+    @apply inline-flex items-center gap-2
+           text-xs font-medium;
+  }
+}

@@ -1,6 +1,6 @@
 import pytest
 
-from src.agent.citations import validate_citations
+from backend.agent.citations import validate_citations
 
 
 @pytest.fixture

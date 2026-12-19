@@ -1,6 +1,6 @@
 import pytest
 
-from src.agent.exceptions import ResearchProviderError
+from backend.agent.exceptions import ResearchProviderError
 
 
 def test_provider_identification():

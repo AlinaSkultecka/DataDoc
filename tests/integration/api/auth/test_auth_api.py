@@ -10,25 +10,25 @@ from fastapi.testclient import TestClient
 
 from sqlalchemy.orm import Session
 
-from src.api.main import create_app
+from backend.api.main import create_app
 
-from src.api.dependencies.auth import (
+from backend.api.dependencies.auth import (
     get_db,
     require_admin,
 )
 
-from src.core.models import User, UserSession
+from backend.core.models import User, UserSession
 
-from src.security.cookies import SESSION_COOKIE_NAME
+from backend.security.cookies import SESSION_COOKIE_NAME
 
-from src.security.sessions import CreatedSession
+from backend.security.sessions import CreatedSession
 
-from src.security.tokens import (
+from backend.security.tokens import (
     generate_session_token,
     hash_session_token,
 )
 
-from src.security.users import LoginResult
+from backend.security.users import LoginResult
 
 
 # Synthetic test credentials.
@@ -166,7 +166,7 @@ def mock_login(login_result):
     """Replace the login service."""
 
     with patch(
-        "src.api.routers.auth.login_user",
+        "backend.api.routers.auth.login_user",
         return_value=login_result,
     ) as mocked:
         yield mocked
@@ -177,7 +177,7 @@ def mock_authenticated_user(user):
     """Replace the session authentication service."""
 
     with patch(
-        "src.api.dependencies.auth.get_authenticated_user",
+        "backend.api.dependencies.auth.get_authenticated_user",
         return_value=user,
     ) as mocked:
         yield mocked
@@ -188,7 +188,7 @@ def mock_revoke():
     """Replace session revocation."""
 
     with patch(
-        "src.api.routers.auth.revoke_session",
+        "backend.api.routers.auth.revoke_session",
         return_value=True,
     ) as mocked:
         yield mocked

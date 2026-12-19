@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from src.api.main import create_app
+from backend.api.main import create_app
 
 
 client = TestClient(create_app())

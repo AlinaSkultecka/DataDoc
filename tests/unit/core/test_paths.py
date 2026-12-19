@@ -1,4 +1,4 @@
-from src.paths import (
+from backend.paths import (
     BASE_DIR,
     DATA_DIR,
     RAW_DATA_DIR,
@@ -11,7 +11,7 @@ from src.paths import (
 
 def test_project_root():
 
-    assert (BASE_DIR / "src").is_dir()
+    assert (BASE_DIR / "backend").is_dir()
 
     assert (BASE_DIR / "tests").is_dir()
 

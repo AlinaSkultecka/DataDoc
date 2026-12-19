@@ -5,7 +5,7 @@ import { http, HttpResponse } from "msw";
 import {
   getArticles,
   getArticle,
-} from "@/features/articles/api/articles";
+} from "@/api/articles";
 
 import { ApiError } from "@/api/errors";
 

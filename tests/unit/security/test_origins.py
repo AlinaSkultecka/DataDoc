@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.security.origins import (
+from backend.security.origins import (
     parse_origins,
     get_cors_origins,
     get_trusted_origins,

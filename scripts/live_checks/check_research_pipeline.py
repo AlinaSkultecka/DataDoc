@@ -1,6 +1,6 @@
 from time import perf_counter
 
-from src.agent.graph import research_agent
+from backend.agent.graph import research_agent
 
 
 questions = [

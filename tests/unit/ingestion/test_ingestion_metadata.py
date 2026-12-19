@@ -4,9 +4,9 @@ import pytest
 
 from langchain_core.documents import Document
 
-from src.core.models import Article
-from src.ingestion import metadata
-from src.ingestion import ingestion
+from backend.core.models import Article
+from backend.ingestion import metadata
+from backend.ingestion import ingestion
 
 
 @pytest.fixture

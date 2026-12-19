@@ -3,16 +3,16 @@ from unittest.mock import Mock
 import pandas as pd
 import pytest
 
-from src.agent.citations import validate_citations
-from src.agent.exceptions import ResearchProviderError
+from backend.agent.citations import validate_citations
+from backend.agent.exceptions import ResearchProviderError
 
-from src.api.services import literature_service
-from src.api.services.literature_service import (
+from backend.api.services import literature_service
+from backend.api.services.literature_service import (
     build_literature_sources,
 )
 
-from src.api.schemas.research import ResearchRequest
-from src.research import research
+from backend.api.schemas.research import ResearchRequest
+from backend.research import research
 
 
 def make_chunk(

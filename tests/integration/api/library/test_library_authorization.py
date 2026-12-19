@@ -4,9 +4,9 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.api.routers import articles, statistics
-from src.security.cookies import SESSION_COOKIE_NAME
-from src.security.tokens import generate_session_token
+from backend.api.routers import articles, statistics
+from backend.security.cookies import SESSION_COOKIE_NAME
+from backend.security.tokens import generate_session_token
 
 
 ENDPOINTS = [

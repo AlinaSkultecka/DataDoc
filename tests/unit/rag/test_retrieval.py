@@ -1,7 +1,7 @@
 import pytest
 from types import SimpleNamespace
 from unittest.mock import Mock
-from src.rag import retrieval as m
+from backend.rag import retrieval as m
 
 @pytest.mark.parametrize("query,k,pmcid", [(" ",5,None),("x",0,None),("x",5,"bad")])
 def test_invalid(monkeypatch,query,k,pmcid):

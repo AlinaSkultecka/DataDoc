@@ -1,7 +1,7 @@
 from unittest.mock import Mock
 from types import SimpleNamespace
 import pytest
-from src.ingestion import pipeline
+from backend.ingestion import pipeline
 
 
 @pytest.fixture

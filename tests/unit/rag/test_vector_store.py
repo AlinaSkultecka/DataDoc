@@ -2,7 +2,7 @@ import pytest
 from types import SimpleNamespace
 from unittest.mock import Mock
 from langchain_core.documents import Document
-from src.rag import vector_store as m
+from backend.rag import vector_store as m
 
 @pytest.fixture
 def index(monkeypatch):

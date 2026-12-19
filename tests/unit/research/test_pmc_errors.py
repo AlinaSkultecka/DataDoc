@@ -3,13 +3,13 @@ import requests
 
 from unittest.mock import Mock, patch
 
-from src.research.research import (
+from backend.research.research import (
     pmc_esearch,
     pmc_esummary,
     fetch_pmc_abstract,
 )
 
-from src.agent.exceptions import ResearchProviderError
+from backend.agent.exceptions import ResearchProviderError
 
 
 def assert_provider_error(
@@ -29,7 +29,7 @@ def assert_provider_error(
 def test_search_timeout():
 
     with patch(
-        "src.research.research.SESSION.get",
+        "backend.research.research.SESSION.get",
         side_effect=requests.Timeout(),
     ):
         assert_provider_error(
@@ -41,7 +41,7 @@ def test_search_timeout():
 def test_connection_error():
 
     with patch(
-        "src.research.research.SESSION.get",
+        "backend.research.research.SESSION.get",
         side_effect=requests.ConnectionError(),
     ):
         assert_provider_error(
@@ -61,7 +61,7 @@ def test_http_error():
     )
 
     with patch(
-        "src.research.research.SESSION.get",
+        "backend.research.research.SESSION.get",
         return_value=response,
     ):
         assert_provider_error(
@@ -79,7 +79,7 @@ def test_invalid_json():
     )
 
     with patch(
-        "src.research.research.SESSION.get",
+        "backend.research.research.SESSION.get",
         return_value=response,
     ):
         assert_provider_error(
@@ -95,7 +95,7 @@ def test_invalid_response_format():
     response.json.return_value = []
 
     with patch(
-        "src.research.research.SESSION.get",
+        "backend.research.research.SESSION.get",
         return_value=response,
     ):
         assert_provider_error(
@@ -113,7 +113,7 @@ def test_provider_error():
     }
 
     with patch(
-        "src.research.research.SESSION.get",
+        "backend.research.research.SESSION.get",
         return_value=response,
     ):
         assert_provider_error(
@@ -129,7 +129,7 @@ def test_invalid_search_response():
     response.json.return_value = {}
 
     with patch(
-        "src.research.research.SESSION.get",
+        "backend.research.research.SESSION.get",
         return_value=response,
     ):
         assert_provider_error(
@@ -149,7 +149,7 @@ def test_invalid_article_ids():
     }
 
     with patch(
-        "src.research.research.SESSION.get",
+        "backend.research.research.SESSION.get",
         return_value=response,
     ):
         assert_provider_error(
@@ -169,7 +169,7 @@ def test_empty_search_results():
     }
 
     with patch(
-        "src.research.research.SESSION.get",
+        "backend.research.research.SESSION.get",
         return_value=response,
     ):
         assert pmc_esearch("liver fibrosis") == []
@@ -186,7 +186,7 @@ def test_successful_search():
     }
 
     with patch(
-        "src.research.research.SESSION.get",
+        "backend.research.research.SESSION.get",
         return_value=response,
     ):
         assert pmc_esearch(
@@ -203,7 +203,7 @@ def test_invalid_summary_response():
     }
 
     with patch(
-        "src.research.research.SESSION.get",
+        "backend.research.research.SESSION.get",
         return_value=response,
     ):
         assert_provider_error(
@@ -222,7 +222,7 @@ def test_invalid_xml():
     response.text = "<invalid"
 
     with patch(
-        "src.research.research.SESSION.get",
+        "backend.research.research.SESSION.get",
         return_value=response,
     ):
         assert_provider_error(
@@ -242,7 +242,7 @@ def test_xml_provider_error():
     )
 
     with patch(
-        "src.research.research.SESSION.get",
+        "backend.research.research.SESSION.get",
         return_value=response,
     ):
         assert_provider_error(
@@ -271,7 +271,7 @@ def test_successful_abstract():
     """
 
     with patch(
-        "src.research.research.SESSION.get",
+        "backend.research.research.SESSION.get",
         return_value=response,
     ):
         abstract = fetch_pmc_abstract("PMC123")
@@ -293,7 +293,7 @@ def test_missing_abstract():
     )
 
     with patch(
-        "src.research.research.SESSION.get",
+        "backend.research.research.SESSION.get",
         return_value=response,
     ):
         assert fetch_pmc_abstract("PMC123") == ""
@@ -306,7 +306,7 @@ def test_unexpected_xml_document():
     response.text = "<html>Service unavailable</html>"
 
     with patch(
-        "src.research.research.SESSION.get",
+        "backend.research.research.SESSION.get",
         return_value=response,
     ):
         assert_provider_error(

@@ -1,4 +1,3 @@
-
 # ==================================================
 # Environment variables and secrets
 # ==================================================
@@ -23,6 +22,7 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+.eggs/
 
 # ==================================================
 # Development tools
@@ -32,15 +32,23 @@ dist/
 .vscode/
 .ipynb_checkpoints/
 
+# ==================================================
 # Operating system files
+# ==================================================
+
 .DS_Store
 Thumbs.db
+Desktop.ini
 
+# ==================================================
 # Development caches
+# ==================================================
+
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .hypothesis/
+.cache/
 
 # ==================================================
 # Logs
@@ -50,14 +58,34 @@ logs/
 *.log
 
 # ==================================================
-# Research data
+# Research data and downloaded publications
 # ==================================================
 
 data/raw/
 data/processed/
 data/temp/
-data/registry.db
+
+# Scientific PDF files
 data/**/*.pdf
+
+# Temporary and incomplete downloads
+data/**/*.part
+data/**/*.tmp
+
+# Local research databases
+data/registry.db
+data/**/*.db
+data/**/*.sqlite
+data/**/*.sqlite3
+
+# SQLite temporary database files
+data/**/*.db-journal
+data/**/*.db-wal
+data/**/*.db-shm
+
+# ==================================================
+# Evaluation results
+# ==================================================
 
 # Generated evaluation reports
 evaluation/results/*.json
@@ -73,6 +101,7 @@ evaluation/results/*.json
 # ==================================================
 
 *.mdf
+*.ndf
 *.ldf
 *.bak
 *.trn
@@ -86,6 +115,8 @@ evaluation/results/*.json
 htmlcov/
 coverage.xml
 coverage.json
+.tox/
+.nox/
 
 # ==================================================
 # Frontend dependencies and build output
@@ -96,6 +127,16 @@ frontend/dist/
 frontend/dist-ssr/
 *.tsbuildinfo
 
+# Frontend development caches
+.vite/
+.eslintcache
+
+# Frontend package manager logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
 # ==================================================
 # Frontend testing and coverage
 # ==================================================
@@ -103,3 +144,4 @@ frontend/dist-ssr/
 frontend/coverage/
 frontend/playwright-report/
 frontend/test-results/
+frontend/playwright/.cache/

@@ -7,9 +7,9 @@ import pytest
 
 from sqlalchemy.orm import Session
 
-from src.core.models import User, UserSession
+from backend.core.models import User, UserSession
 
-from src.security.sessions import (
+from backend.security.sessions import (
     create_session,
     get_session_by_token,
     get_active_session,
@@ -19,7 +19,7 @@ from src.security.sessions import (
     delete_expired_sessions,
 )
 
-from src.security.tokens import (
+from backend.security.tokens import (
     generate_session_token,
     hash_session_token,
     utc_now,

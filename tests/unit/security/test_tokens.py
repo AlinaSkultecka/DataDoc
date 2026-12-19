@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 import pytest
 
-from src.security.tokens import (
+from backend.security.tokens import (
     TOKEN_LENGTH,
     TOKEN_HASH_LENGTH,
     SESSION_LIFETIME_HOURS,

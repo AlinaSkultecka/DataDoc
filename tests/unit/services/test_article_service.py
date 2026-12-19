@@ -3,9 +3,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from src.core.models import Article
+from backend.core.models import Article
 
-from src.api.services import article_service
+from backend.api.services import article_service
 
 
 @pytest.fixture
