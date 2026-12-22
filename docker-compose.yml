@@ -1,0 +1,80 @@
+services:
+
+  # SQL Server database
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: datadoc-sqlserver
+    restart: unless-stopped
+
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?SA password required}
+
+    ports:
+      - "127.0.0.1:14330:1433"
+
+    volumes:
+      - sql-data:/var/opt/mssql
+
+    networks:
+      - datadoc-network
+
+  # FastAPI backend
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+
+    image: datadoc-backend:0.1.0
+    container_name: datadoc-backend
+    restart: unless-stopped
+
+    env_file:
+      - .env.docker
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    volumes:
+      - ./data:/app/data
+
+    depends_on:
+      - sqlserver
+
+    networks:
+      - datadoc-network
+
+  # React frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+      args:
+        VITE_API_BASE_URL: http://127.0.0.1:8000
+
+    image: datadoc-frontend:0.1.0
+    container_name: datadoc-frontend
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:5173:80"
+
+    depends_on:
+      - backend
+
+    networks:
+      - datadoc-network
+
+# Reuse existing database storage
+volumes:
+  sql-data:
+    external: true
+    name: datadoc-sql-data
+
+# Reuse existing Docker network
+networks:
+  datadoc-network:
+    external: true
+    name: datadoc-network

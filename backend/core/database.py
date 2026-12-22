@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 
 from sqlalchemy import create_engine, text
@@ -15,17 +16,39 @@ def get_engine() -> Engine:
     sql_database = get_required_env("SQL_DATABASE")
     sql_driver = get_required_env("SQL_DRIVER")
 
-    # Build the ODBC connection string.
+    # Default to Windows authentication for local development.
+    sql_auth_mode = os.getenv("SQL_AUTH_MODE", "windows").lower()
+
+    # Build the common ODBC connection string.
     connection_string = (
         f"DRIVER={{{sql_driver}}};"
         f"SERVER={sql_server};"
         f"DATABASE={sql_database};"
-        "Trusted_Connection=yes;"
         "Encrypt=yes;"
         "TrustServerCertificate=yes;"
     )
 
-    # Create the SQLAlchemy connection URL.
+    # Windows authentication for LocalDB.
+    if sql_auth_mode == "windows":
+        connection_string += "Trusted_Connection=yes;"
+
+    # SQL authentication for Docker.
+    elif sql_auth_mode == "sql":
+        sql_username = get_required_env("SQL_USERNAME")
+        sql_password = get_required_env("SQL_PASSWORD")
+
+        # Escape closing braces in ODBC credentials.
+        sql_username = sql_username.replace("}", "}}")
+        sql_password = sql_password.replace("}", "}}")
+
+        connection_string += (
+            f"UID={{{sql_username}}};"
+            f"PWD={{{sql_password}}};"
+        )
+
+    else:
+        raise ValueError("Unsupported SQL_AUTH_MODE")
+
     connection_url = URL.create(
         "mssql+pyodbc",
         query={"odbc_connect": connection_string},
