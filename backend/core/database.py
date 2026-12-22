@@ -19,13 +19,21 @@ def get_engine() -> Engine:
     # Default to Windows authentication for local development.
     sql_auth_mode = os.getenv("SQL_AUTH_MODE", "windows").lower()
 
+    # Preserve the existing local Docker/LocalDB behavior. Azure explicitly
+    # sets this to no so ODBC validates the server certificate.
+    trust_server_certificate = os.getenv(
+        "SQL_TRUST_SERVER_CERTIFICATE", "yes"
+    ).strip().lower()
+    if trust_server_certificate not in {"yes", "no"}:
+        raise ValueError("SQL_TRUST_SERVER_CERTIFICATE must be yes or no")
+
     # Build the common ODBC connection string.
     connection_string = (
         f"DRIVER={{{sql_driver}}};"
         f"SERVER={sql_server};"
         f"DATABASE={sql_database};"
         "Encrypt=yes;"
-        "TrustServerCertificate=yes;"
+        f"TrustServerCertificate={trust_server_certificate};"
     )
 
     # Windows authentication for LocalDB.

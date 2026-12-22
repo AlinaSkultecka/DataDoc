@@ -1,0 +1,4 @@
+location            = "swedencentral"
+openai_chat_model   = "REPLACE_WITH_YOUR_WORKING_MODEL_ID"
+pinecone_index_name = "langgraph-research-agent"
+# Do not put passwords or API keys here.

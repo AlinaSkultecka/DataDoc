@@ -1,0 +1,49 @@
+
+name: DataDoc CI
+
+# Run checks when code is pushed
+# or a pull request is created
+on:
+  push:
+    branches:
+      - master
+      - "feature/**"
+
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  terraform-validation:
+    name: Validate Terraform
+
+    # GitHub provides a temporary Linux VM
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: infra
+
+    steps:
+      # Download our GitHub repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Install Terraform on the runner
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      # Download providers without remote state
+      - name: Terraform Init
+        run: terraform init -backend=false
+
+      # Check code formatting
+      - name: Terraform Format
+        run: terraform fmt -check -recursive
+
+      # Validate configuration
+      - name: Terraform Validate
+        run: terraform validate
