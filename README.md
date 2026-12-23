@@ -79,7 +79,7 @@ and CI/CD workflows.
 
 For additional application screenshots, cloud
 infrastructure and deployment evidence, see the
-[Project Screenshot Gallery](docs/SCREENSHOTS.md).
+[Project Screenshot Gallery](docs/screenshots/SCREENSHOTS.md).
 
 
 
