@@ -29,6 +29,60 @@ DataDoc is deployed to Microsoft Azure. The automated CI/CD pipeline and hosted 
 - **Administration:** authenticated users, role-based access and administrator-only ingestion by PMCID, batch or research topic. Topic requests are limited to 10 publications.
 - **Evaluation and monitoring:** compare retrieval strategies, inspect evaluation results and check application health.
 
+
+
+## Application Preview
+
+### AI Research Assistant
+
+Agentic RAG-powered research assistant that retrieves
+scientific evidence and generates structured answers
+with source citations using LangGraph, OpenAI and Pinecone.
+
+![Research Assistant](docs/screenshots/application/research-assistant.png)
+
+### Retrieval Evaluation
+
+Evaluation dashboard presenting historical retrieval
+performance, relevance metrics and a comparison of
+baseline and diversified retrieval strategies.
+
+![Retrieval Evaluation](docs/screenshots/application/retrieval-evaluation.png)
+
+### Azure Deployment
+
+Successfully deployed to Azure Container Apps in North
+Europe, with Terraform-managed infrastructure, HTTPS
+ingress, managed identities and Azure Log Analytics
+integration.
+
+![Azure Container App](docs/screenshots/azure/container-app-overview.png)
+
+### Automated CI/CD Pipeline
+
+GitHub Actions pipeline integrating automated backend
+and frontend testing, Playwright browser tests,
+Terraform validation, Docker image publishing,
+passwordless Azure authentication and automated
+deployment with revision health verification.
+
+![CI/CD Pipeline](docs/screenshots/devops/cicd-pipeline.png)
+
+### Deployment Availability
+
+The Azure deployment was successfully validated on
+December 23, 2026. Cloud resources may be decommissioned
+to control costs. The screenshots preserve evidence of
+the working deployment, and the application can be
+redeployed using the included Terraform configuration
+and CI/CD workflows.
+
+For additional application screenshots, cloud
+infrastructure and deployment evidence, see the
+[Project Screenshot Gallery](docs/SCREENSHOTS.md).
+
+
+
 ## Architecture
 
 ```mermaid

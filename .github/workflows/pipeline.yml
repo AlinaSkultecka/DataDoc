@@ -33,7 +33,8 @@ jobs:
 
     if: >-
       github.ref == 'refs/heads/master' &&
-      github.event_name != 'pull_request'
+      github.event_name != 'pull_request' &&
+      vars.DEPLOY_TO_AZURE == 'true'
 
     permissions:
       contents: read
