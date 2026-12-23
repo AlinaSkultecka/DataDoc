@@ -1,10 +1,22 @@
 # DataDoc
 
+[![CI/CD](https://github.com/AlinaSkultecka/DataDoc/actions/workflows/pipeline.yml/badge.svg?branch=master)](https://github.com/AlinaSkultecka/DataDoc/actions/workflows/pipeline.yml)
+
+**Python 3.13 · React · LangGraph · Docker · Terraform · Microsoft Azure**
+
 **An AI-powered research assistant for scientific literature, built with agentic Retrieval-Augmented Generation (RAG).**
 
 DataDoc helps users explore scientific publications, retrieve relevant evidence and generate research-oriented answers with citations. It combines a searchable collection of open-access scientific papers with live literature and web search, using a LangGraph agent to coordinate retrieval and answer generation.
 
 The project demonstrates the complete lifecycle of a RAG application: document discovery, ingestion, embeddings, vector search, agent orchestration, evaluation, API development and a web interface.
+
+## Deployment status
+
+DataDoc is deployed to Microsoft Azure. The automated CI/CD pipeline and hosted website were successfully verified on 23 December 2026. The deployment is an educational environment with IP-restricted HTTPS ingress and authenticated application access; it is not an unrestricted public demo.
+
+- [CI/CD workflow runs](https://github.com/AlinaSkultecka/DataDoc/actions/workflows/pipeline.yml)
+- [Azure deployment and operations](docs/AZURE_DEPLOYMENT.md)
+- [CI/CD and automated testing](docs/CICD.md)
 
 ## Features
 
@@ -40,6 +52,27 @@ flowchart TD
 
 SQL Server is the publication registry and application database. Pinecone stores document chunks, embeddings and retrieval metadata. Original PDFs are stored locally under `data/raw/`. The agent retrieves evidence at question time; bulk ingestion is a separate operation.
 
+### Azure deployment architecture
+
+```mermaid
+flowchart LR
+    GH[GitHub Actions] -->|OIDC and image push| ACR[Azure Container Registry]
+    TF[Local Terraform] -. provisions .-> ENV
+    User[Authorized browser] -->|HTTPS| NG
+    subgraph ENV[Azure Container Apps Environment]
+        subgraph APP[DataDoc Container App]
+            NG[React / Nginx] -->|localhost:8000| API[FastAPI / LangGraph]
+        end
+    end
+    ACR -->|Managed identity image pull| APP
+    API --> SQL[(Azure SQL Database)]
+    KV[Azure Key Vault] -->|Secret references| APP
+    ENV --> LOG[Log Analytics]
+    API --> EXT[OpenAI / Pinecone / PMC / SerpAPI]
+```
+
+The frontend and backend run as two containers in a single Container App in North Europe. Nginx serves the frontend and proxies API and health requests to FastAPI on localhost. Azure SQL stores application records, while Pinecone remains an external vector database. The cloud deployment uses a separate database and namespace from local development. Container-local PDF files are not durable across replica replacement.
+
 ## Technology stack
 
 | Layer | Technologies |
@@ -53,12 +86,18 @@ SQL Server is the publication registry and application database. Pinecone stores
 | Scientific literature | NCBI E-utilities, PubMed Central, PMC Open Access Cloud Service |
 | Web search | SerpAPI |
 | PDF processing | pypdf, LangChain text splitters |
-| Testing | pytest, Vitest, Playwright |
+| Testing | pytest, pytest-cov, Vitest, Playwright, Oxlint |
+| Containerization | Docker, Docker Compose, Nginx |
+| Cloud | Azure Container Apps, Azure Container Registry, Azure SQL Database, Key Vault, Log Analytics |
+| Infrastructure as code | Terraform (AzureRM, AzAPI, Random) |
+| CI/CD | GitHub Actions, reusable workflows, OIDC, managed identities, Azure RBAC |
 
 ## Project structure
 
 ```text
 DataDoc/
+├── .github/workflows/  # CI, CD and pipeline orchestration
+├── infra/              # Terraform and initial deployment scripts
 ├── backend/
 │   ├── agent/          # Agent graph, tools, prompts and citations
 │   ├── api/            # FastAPI routers, schemas and services
@@ -91,7 +130,7 @@ This overview focuses on the main application components rather than listing eve
 ### Prerequisites
 
 - Python 3.13 (the current development environment)
-- Node.js and npm compatible with the frontend's Vite version
+- Node.js 24 and npm (matching CI)
 - SQL Server or SQL Server LocalDB, with ODBC Driver 18 installed
 - OpenAI and Pinecone accounts and API keys
 - SerpAPI key for web search
@@ -102,9 +141,8 @@ This overview focuses on the main application components rather than listing eve
 From the repository root, using Windows PowerShell:
 
 ```powershell
-python -m venv .venv
+py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
 python -m pip install -r requirements-dev.txt
 ```
 
@@ -129,6 +167,9 @@ Edit `.env` with your own credentials and settings. Do not overwrite an existing
 | `SQL_SERVER` | Your SQL Server instance |
 | `SQL_DATABASE` | `DataDocDB` |
 | `SQL_DRIVER` | `ODBC Driver 18 for SQL Server` |
+| `SQL_AUTH_MODE` | `windows` for LocalDB or `sql` for SQL authentication |
+| `SQL_USERNAME`, `SQL_PASSWORD` | Required for SQL authentication; keep the password private |
+| `SQL_TRUST_SERVER_CERTIFICATE` | `yes` for local development if needed; `no` in Azure |
 | `APP_ENV` | `development` for local development |
 | `API_CORS_ORIGINS` | `http://127.0.0.1:5173` |
 | `AUTH_ALLOWED_ORIGINS` | `http://127.0.0.1:5173` |
@@ -138,7 +179,7 @@ Never commit API keys, passwords or the real `.env` file. Keep embedding dimensi
 
 ### 3. Prepare the database
 
-Create an empty `DataDocDB` database in your SQL Server instance if it does not already exist. The current connection implementation uses Windows integrated authentication. Run the migrations and create an administrator:
+Create an empty `DataDocDB` database in your SQL Server instance if it does not already exist. LocalDB can use Windows integrated authentication (`SQL_AUTH_MODE=windows`); Docker SQL Server and Azure SQL use SQL authentication (`SQL_AUTH_MODE=sql`) with the corresponding username and password. Azure validates the SQL server certificate. Run the migrations and create an administrator:
 
 ```powershell
 python -m alembic upgrade head
@@ -270,7 +311,10 @@ Relevance labels were LLM-assisted and require human verification. Latency exclu
 Run backend tests from the repository root:
 
 ```powershell
-python -m pytest -q
+$env:APP_ENV = "development"
+$env:API_CORS_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+$env:AUTH_ALLOWED_ORIGINS = $env:API_CORS_ORIGINS
+python -m pytest tests/unit tests/integration/api -m "not live" --cov=backend
 ```
 
 Run frontend checks from `frontend/`:
@@ -281,11 +325,50 @@ npm run build
 npm test
 ```
 
-Browser end-to-end tests are available through `npm run test:e2e` after installing the required Playwright browsers and configuring the test environment.
+Browser end-to-end tests use synthetic API responses. From `frontend/`:
+
+```powershell
+npx playwright install chromium
+npm run test:e2e
+```
+
+## Continuous integration and deployment
+
+Three GitHub Actions files separate orchestration from implementation:
+
+| Workflow | Responsibility |
+| --- | --- |
+| `.github/workflows/pipeline.yml` | Triggers CI on pushes and pull requests to `master`; starts CD only after successful CI on `master` outside pull requests |
+| `.github/workflows/ci.yml` | Backend tests and coverage, frontend lint/tests/build, Playwright browser tests, Terraform formatting and validation |
+| `.github/workflows/cd.yml` | Builds and publishes commit-tagged Docker images, authenticates to Azure using OIDC, updates both containers and verifies revision health and image versions |
+
+```mermaid
+flowchart TD
+    Push[Push to master] --> CI[Reusable CI workflow]
+    CI --> B[Backend tests and coverage]
+    CI --> F[Frontend lint, tests and build]
+    CI --> E[Playwright browser tests]
+    CI --> T[Terraform validation]
+    B --> Gate{All jobs successful?}
+    F --> Gate
+    E --> Gate
+    T --> Gate
+    Gate -->|No| Stop[Deployment blocked]
+    Gate -->|Yes| CD[Reusable CD workflow]
+    CD --> Build[Build both Docker images]
+    Build --> Login[Azure OIDC login and ACR authentication]
+    Login --> Publish[Publish commit-tagged images]
+    Publish --> Deploy[Update Container App revision]
+    Deploy --> Verify[Verify health and expected image versions]
+```
+
+CI does not require production API credentials. Test artifacts and the frontend build are retained for seven days. Terraform provisions infrastructure separately from application releases; CI validates Terraform but does not apply it. Database migrations remain an explicit operator task.
+
+See [CI/CD documentation](docs/CICD.md) for workflow triggers, quality gates and deployment verification.
 
 ## Security and responsible use
 
-DataDoc includes authentication, role-based access, session management, trusted-origin checks and API hardening. Local development settings are not production security settings. Review the project documentation in `docs/` and validate production configuration before deployment.
+DataDoc includes authentication, role-based access, session management, trusted-origin checks and API hardening. Production uses HTTPS, IP-restricted ingress, secure HTTP-only session cookies, explicitly configured trusted origins, managed identities and Key Vault secret references. GitHub Actions authenticates with short-lived OIDC tokens rather than stored Azure client secrets. The deployment identity has resource-scoped permissions; the runtime identity pulls images and reads secrets. The current school-subscription RBAC restrictions required Contributor on selected resources, which is broader than the minimum individual permissions. See [Azure deployment documentation](docs/AZURE_DEPLOYMENT.md) for limitations and operational safeguards.
 
 Automated literature retrieval uses PMC's Open Access Cloud Service. Respect article-specific licenses, attribution requirements and provider request limits. The initial bulk script is designed to select CC BY and CC0 publications with available PDFs. Open access does not automatically mean unrestricted reuse.
 
@@ -293,7 +376,7 @@ DataDoc is a research and educational tool, not a clinical decision-support syst
 
 ## Current status and roadmap
 
-The project includes a reorganized Python backend, a React frontend with modular CSS, centralized retrieval evaluation, authentication and administrative workflows.
+The project includes a modular Python backend, a React frontend, centralized retrieval evaluation, authentication, administrative workflows, Docker containerization, Terraform-managed Azure infrastructure and a working automated CI/CD pipeline.
 
 ### Knowledge base snapshot
 
@@ -315,7 +398,10 @@ These are recorded development results, not live database statistics. Failed pub
 - Repeat retrieval evaluation after corpus changes.
 - Manually verify relevance labels and evaluate generated answer and citation quality.
 - Validate browser end-to-end workflows after frontend changes.
-- Prepare and validate production deployment configuration.
+- Introduce a controlled database migration and rollback process for application releases.
+- Reconcile the outstanding local Terraform SQL password discrepancy before any full apply.
+- Reduce deployment RBAC privileges where subscription policy permits, and improve SQL network isolation.
+- Add deployed application smoke tests from an authorized network and durable document storage if required.
 
 ## References
 
@@ -326,3 +412,6 @@ These are recorded development results, not live database statistics. Failed pub
 - [FastAPI](https://fastapi.tiangolo.com/)
 - [Pinecone](https://docs.pinecone.io/)
 - [OpenAI API](https://platform.openai.com/docs/)
+- [Azure Container Apps](https://learn.microsoft.com/azure/container-apps/)
+- [Terraform](https://developer.hashicorp.com/terraform/docs)
+- [GitHub Actions](https://docs.github.com/actions)
