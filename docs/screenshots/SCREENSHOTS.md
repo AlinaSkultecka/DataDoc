@@ -10,61 +10,61 @@ This gallery documents DataDoc's application functionality, Azure infrastructure
 
 Authentication entry point for registered researchers and administrators.
 
-![DataDoc login](screenshots/application/login.png)
+![DataDoc login](docs/screenshots/application/login.png)
 
 ### Research workspace
 
 Scientific research interface for submitting questions to the LangGraph-powered research agent.
 
-![Research workspace](screenshots/application/research-assistant.png)
+![Research workspace](docs/screenshots/application/research-assistant.png)
 
 ### Research processing
 
 User feedback while the research request is being processed.
 
-![Research processing](screenshots/application/research-processing.png)
+![Research processing](docs/screenshots/application/research-processing.png)
 
 ### Research answer and citations
 
 Example of a structured, evidence-oriented answer with source references. Generated claims and citations should be verified against original publications.
 
-![Research answer](screenshots/application/research-answer.png)
+![Research answer](docs/screenshots/application/research-answer.png)
 
 ### Research execution trace
 
 Visibility into the research agent's execution and evidence retrieval workflow.
 
-![Research execution trace](screenshots/application/research-execution-trace.png)
+![Research execution trace](docs/screenshots/application/research-execution-trace.png)
 
 ### Article library
 
 Publication registry showing indexed scientific literature and associated processing information.
 
-![Article library](screenshots/application/article-library.png)
+![Article library](docs/screenshots/application/article-library.png)
 
 ### Ingestion dashboard
 
 Administrator workflow for adding publications to the knowledge base and reviewing per-article processing results, including unsuccessful attempts.
 
-![Ingestion dashboard](screenshots/application/ingestion-dashboard.png)
+![Ingestion dashboard](docs/screenshots/application/ingestion-dashboard.png)
 
 ### Retrieval evaluation
 
 Historical benchmark results and comparison of baseline and diversified retrieval strategies. These measurements do not establish generated answer accuracy or current corpus performance.
 
-![Retrieval evaluation](screenshots/application/retrieval-evaluation.png)
+![Retrieval evaluation](docs/screenshots/application/retrieval-evaluation.png)
 
 ### System status
 
 Application health monitoring for API liveness, configuration, SQL Server and Pinecone readiness.
 
-![System status](screenshots/application/system-status.png)
+![System status](docs/screenshots/application/system-status.png)
 
 ### User management
 
 Administrator interface for account management and role-based access control.
 
-![User management](screenshots/application/user-management.png)
+![User management](docs/screenshots/application/user-management.png)
 
 ## Azure infrastructure
 
@@ -72,37 +72,37 @@ Administrator interface for account management and role-based access control.
 
 Overview of the cloud resources supporting the DataDoc deployment. The existing school resource group was shared with unrelated resources and was not managed as a Terraform resource.
 
-![Azure resource group](screenshots/azure/resource-group.png)
+![Azure resource group](docs/screenshots/azure/resource-group.png)
 
 ### Container App overview
 
 Terraform-managed DataDoc Container App hosted in North Europe, with HTTPS ingress and Log Analytics integration. Frontend and backend run as separate containers within the same application.
 
-![Container App overview](screenshots/azure/container-app-overview.png)
+![Container App overview](docs/screenshots/azure/container-app-overview.png)
 
 ### Healthy application revision
 
 Active revision and traffic allocation, documenting the running deployment at the time of capture.
 
-![Healthy Container App revision](screenshots/azure/healthy-revision.png)
+![Healthy Container App revision](docs/screenshots/azure/healthy-revision.png)
 
 ### Backend container image tags
 
 Azure Container Registry repository containing backend images. Automated deployments use Git commit SHA tags to associate images with source revisions.
 
-![Backend image tags](screenshots/azure/backend-image-tags.png)
+![Backend image tags](docs/screenshots/azure/backend-image-tags.png)
 
 ### Frontend container image tags
 
 Azure Container Registry repository containing the React/Nginx frontend images, including commit-based deployment tags.
 
-![Frontend image tags](screenshots/azure/frontend-image-tags.png)
+![Frontend image tags](docs/screenshots/azure/frontend-image-tags.png)
 
 ### Azure SQL Database
 
 Cloud relational database used for application accounts, sessions and publication registry records.
 
-![Azure SQL Database](screenshots/azure/sql-database.png)
+![Azure SQL Database](docs/screenshots/azure/sql-database.png)
 
 ## Continuous integration and deployment
 
@@ -110,7 +110,7 @@ Cloud relational database used for application accounts, sessions and publicatio
 
 The orchestrated pipeline runs backend tests, frontend checks and builds, Playwright browser tests and Terraform validation. After successful CI, the deployment workflow builds and publishes Docker images, authenticates to Azure using OIDC, updates the Container App and verifies the revision health. The deployment shown here was completed before cloud decommissioning.
 
-![Successful CI/CD pipeline](screenshots/devops/cicd-pipeline.png)
+![Successful CI/CD pipeline](docs/screenshots/devops/cicd-pipeline.png)
 
 [GitHub Actions history](https://github.com/AlinaSkultecka/DataDoc/actions)
 
