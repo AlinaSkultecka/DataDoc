@@ -469,3 +469,15 @@ These are recorded development results, not live database statistics. Failed pub
 - [Azure Container Apps](https://learn.microsoft.com/azure/container-apps/)
 - [Terraform](https://developer.hashicorp.com/terraform/docs)
 - [GitHub Actions](https://docs.github.com/actions)
+
+## License
+
+Copyright © 2026 Alina Skultecka.
+
+DataDoc is available for personal, educational and
+non-commercial research purposes.
+
+Commercial use requires prior written permission
+from the author.
+
+See [LICENSE](LICENSE) for details.
