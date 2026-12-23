@@ -102,7 +102,7 @@ Azure Container Registry repository containing the React/Nginx frontend images, 
 
 Cloud relational database used for application accounts, sessions and publication registry records.
 
-![Azure SQL Database](screenshots/azure/sql-database.png.png)
+![Azure SQL Database](screenshots/azure/sql-database.png)
 
 ## Continuous integration and deployment
 
