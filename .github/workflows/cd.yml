@@ -1,0 +1,173 @@
+
+name: DataDoc CD
+
+on:
+  workflow_run:
+    workflows:
+      - DataDoc CI
+    types:
+      - completed
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: datadoc-production
+  cancel-in-progress: false
+
+jobs:
+  # ==========================================
+  # BUILD, PUBLISH AND DEPLOY
+  # ==========================================
+  deploy:
+    name: Deploy DataDoc to Azure
+
+    # Deploy only after successful CI on master.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'master' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.event == 'push'
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      ACR_NAME: ${{ vars.ACR_NAME }}
+      ACR_SERVER: ${{ vars.ACR_SERVER }}
+      APP_NAME: ${{ vars.CONTAINER_APP_NAME }}
+      RESOURCE_GROUP: ${{ vars.RESOURCE_GROUP }}
+      IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
+
+    steps:
+      # Checkout the exact commit that passed CI.
+      - name: Checkout tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      # Avoid deploying an outdated commit.
+      - name: Verify deployment commit
+        run: |
+          MASTER_SHA=$(git ls-remote origin refs/heads/master | cut -f1)
+
+          if [ "$IMAGE_TAG" != "$MASTER_SHA" ]; then
+            echo "This commit is no longer the latest master commit."
+            exit 1
+          fi
+
+      # ==========================================
+      # BUILD DOCKER IMAGES
+      # ==========================================
+      - name: Build backend image
+        run: |
+          docker build \
+            --platform linux/amd64 \
+            -f backend/Dockerfile \
+            -t "$ACR_SERVER/datadoc-backend:$IMAGE_TAG" \
+            .
+
+      - name: Build frontend image
+        run: |
+          docker build \
+            --platform linux/amd64 \
+            -f frontend/Dockerfile.azure \
+            -t "$ACR_SERVER/datadoc-frontend:$IMAGE_TAG" \
+            frontend
+
+      # ==========================================
+      # AZURE AUTHENTICATION
+      # ==========================================
+      - name: Login to Azure using OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Login to Azure Container Registry
+        run: az acr login --name "$ACR_NAME"
+
+      # ==========================================
+      # PUBLISH IMAGES
+      # ==========================================
+      - name: Publish backend image
+        run: |
+          docker push "$ACR_SERVER/datadoc-backend:$IMAGE_TAG"
+
+      - name: Publish frontend image
+        run: |
+          docker push "$ACR_SERVER/datadoc-frontend:$IMAGE_TAG"
+
+      # ==========================================
+      # DEPLOY APPLICATION
+      # ==========================================
+      - name: Deploy Azure Container App
+        run: |
+          APP_ID=$(az containerapp show \
+            --name "$APP_NAME" \
+            --resource-group "$RESOURCE_GROUP" \
+            --query id -o tsv)
+
+          az resource update \
+            --ids "$APP_ID" \
+            --set \
+              "properties.template.containers[0].image=$ACR_SERVER/datadoc-frontend:$IMAGE_TAG" \
+              "properties.template.containers[1].image=$ACR_SERVER/datadoc-backend:$IMAGE_TAG" \
+            --output none
+
+      # ==========================================
+      # VERIFY DEPLOYMENT
+      # ==========================================
+      - name: Verify deployed revision
+        run: |
+          REVISION=$(az containerapp show \
+            --name "$APP_NAME" \
+            --resource-group "$RESOURCE_GROUP" \
+            --query properties.latestRevisionName \
+            -o tsv)
+
+          echo "Checking revision: $REVISION"
+
+          for attempt in {1..30}; do
+
+            HEALTH=$(az containerapp revision show \
+              --name "$APP_NAME" \
+              --resource-group "$RESOURCE_GROUP" \
+              --revision "$REVISION" \
+              --query properties.healthState \
+              -o tsv)
+
+            READY_REVISION=$(az containerapp show \
+              --name "$APP_NAME" \
+              --resource-group "$RESOURCE_GROUP" \
+              --query properties.latestReadyRevisionName \
+              -o tsv)
+
+            echo "Attempt $attempt: $HEALTH"
+
+            if [ "$HEALTH" = "Healthy" ] &&
+               [ "$REVISION" = "$READY_REVISION" ]; then
+              echo "Deployment successful."
+              exit 0
+            fi
+
+            sleep 10
+          done
+
+          echo "Deployment health verification failed."
+          exit 1
+
+      - name: Display deployment status
+        if: always()
+        run: |
+          az containerapp revision list \
+            --name "$APP_NAME" \
+            --resource-group "$RESOURCE_GROUP" \
+            -o table
