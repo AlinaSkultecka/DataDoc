@@ -1,0 +1,42 @@
+
+name: DataDoc CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - master
+
+  pull_request:
+    branches:
+      - master
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # ==========================================
+  # CONTINUOUS INTEGRATION
+  # ==========================================
+  ci:
+    name: Continuous Integration
+    uses: ./.github/workflows/ci.yml
+
+  # ==========================================
+  # CONTINUOUS DEPLOYMENT
+  # ==========================================
+  cd:
+    name: Continuous Deployment
+
+    needs: ci
+
+    if: >-
+      github.ref == 'refs/heads/master' &&
+      github.event_name != 'pull_request'
+
+    permissions:
+      contents: read
+      id-token: write
+
+    uses: ./.github/workflows/cd.yml

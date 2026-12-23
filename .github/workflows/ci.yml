@@ -2,22 +2,10 @@
 name: DataDoc CI
 
 on:
-  push:
-    branches:
-      - master
-
-  pull_request:
-    branches:
-      - master
-
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
-
-concurrency:
-  group: datadoc-ci-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   # ==========================================
@@ -26,6 +14,13 @@ jobs:
   backend:
     name: Backend Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # Isolated development configuration for tests.
+    env:
+      APP_ENV: development
+      API_CORS_ORIGINS: "http://localhost:5173,http://127.0.0.1:5173"
+      AUTH_ALLOWED_ORIGINS: "http://localhost:5173,http://127.0.0.1:5173"
 
     steps:
       - name: Checkout repository
@@ -48,32 +43,36 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
+          python -m pip install -r requirements-dev.txt
 
-      - name: Run backend unit tests
+      - name: Check Python syntax
         run: |
-          python -m pytest tests/unit -v -m "not live"
+          python -m compileall -q backend scripts migrations
 
-      - name: Run backend API integration tests
-        run: |
-          python -m pytest tests/integration/api -v -m "not live"
-
-      - name: Generate backend coverage
+      - name: Run unit and API integration tests
         run: |
           python -m pytest \
+            tests/unit \
+            tests/integration/api \
+            -v \
             -m "not live" \
             --cov=backend \
             --cov-report=term-missing \
             --cov-report=html \
-            --cov-report=xml
+            --cov-report=xml \
+            --junitxml=backend-test-results.xml
 
-      - name: Upload backend coverage
+      - name: Upload backend test reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: backend-coverage
+          name: backend-test-reports
           path: |
             htmlcov/
             coverage.xml
+            backend-test-results.xml
+          if-no-files-found: ignore
+          retention-days: 7
 
   # ==========================================
   # FRONTEND CI
@@ -81,6 +80,7 @@ jobs:
   frontend:
     name: Frontend Tests and Build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     defaults:
       run:
@@ -100,16 +100,11 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
-      - name: Run linting
+      - name: Run frontend linting
         run: npm run lint
 
-      - name: Run frontend unit tests
-        run: npm run test:unit
-
-      - name: Run frontend integration tests
-        run: npm run test:integration
-
-      - name: Generate frontend coverage
+      # Vitest runs unit and integration tests.
+      - name: Run frontend tests with coverage
         run: npm run test:coverage
 
       - name: Build frontend
@@ -118,16 +113,20 @@ jobs:
           VITE_API_BASE_URL: /
 
       - name: Upload frontend coverage
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: frontend-coverage
           path: frontend/coverage/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload frontend build
         uses: actions/upload-artifact@v4
         with:
           name: frontend-build
           path: frontend/dist/
+          retention-days: 7
 
   # ==========================================
   # END-TO-END BROWSER TESTS
@@ -135,6 +134,7 @@ jobs:
   e2e:
     name: Playwright E2E Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     defaults:
       run:
@@ -151,7 +151,7 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Install dependencies
+      - name: Install frontend dependencies
         run: npm ci
 
       - name: Install Playwright Chromium
@@ -169,6 +169,7 @@ jobs:
             frontend/test-results/
             frontend/playwright-report/
           if-no-files-found: ignore
+          retention-days: 7
 
   # ==========================================
   # INFRASTRUCTURE CI
@@ -176,6 +177,7 @@ jobs:
   terraform:
     name: Terraform Validation
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     defaults:
       run:
@@ -194,5 +196,5 @@ jobs:
       - name: Check Terraform formatting
         run: terraform fmt -check -recursive
 
-      - name: Validate Terraform
+      - name: Validate Terraform configuration
         run: terraform validate

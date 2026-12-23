@@ -2,13 +2,7 @@
 name: DataDoc CD
 
 on:
-  workflow_run:
-    workflows:
-      - DataDoc CI
-    types:
-      - completed
-    branches:
-      - master
+  workflow_call:
 
 permissions:
   contents: read
@@ -23,16 +17,10 @@ jobs:
   # ==========================================
   deploy:
     name: Deploy DataDoc to Azure
-
-    # Deploy only after successful CI on master.
-    if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_branch == 'master' &&
-      github.event.workflow_run.head_repository.full_name == github.repository &&
-      github.event.workflow_run.event == 'push'
-
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+
+    if: github.ref == 'refs/heads/master'
 
     permissions:
       contents: read
@@ -43,18 +31,24 @@ jobs:
       ACR_SERVER: ${{ vars.ACR_SERVER }}
       APP_NAME: ${{ vars.CONTAINER_APP_NAME }}
       RESOURCE_GROUP: ${{ vars.RESOURCE_GROUP }}
-      IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
+      IMAGE_TAG: ${{ github.sha }}
 
     steps:
-      # Checkout the exact commit that passed CI.
+      # ==========================================
+      # CHECKOUT AND VALIDATION
+      # ==========================================
       - name: Checkout tested commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.sha }}
 
-      # Avoid deploying an outdated commit.
-      - name: Verify deployment commit
+      - name: Verify deployment configuration
         run: |
+          : "${ACR_NAME:?Missing ACR_NAME}"
+          : "${ACR_SERVER:?Missing ACR_SERVER}"
+          : "${APP_NAME:?Missing CONTAINER_APP_NAME}"
+          : "${RESOURCE_GROUP:?Missing RESOURCE_GROUP}"
+
           MASTER_SHA=$(git ls-remote origin refs/heads/master | cut -f1)
 
           if [ "$IMAGE_TAG" != "$MASTER_SHA" ]; then
@@ -65,7 +59,7 @@ jobs:
       # ==========================================
       # BUILD DOCKER IMAGES
       # ==========================================
-      - name: Build backend image
+      - name: Build backend Docker image
         run: |
           docker build \
             --platform linux/amd64 \
@@ -73,7 +67,7 @@ jobs:
             -t "$ACR_SERVER/datadoc-backend:$IMAGE_TAG" \
             .
 
-      - name: Build frontend image
+      - name: Build frontend Docker image
         run: |
           docker build \
             --platform linux/amd64 \
@@ -95,13 +89,13 @@ jobs:
         run: az acr login --name "$ACR_NAME"
 
       # ==========================================
-      # PUBLISH IMAGES
+      # PUBLISH DOCKER IMAGES
       # ==========================================
-      - name: Publish backend image
+      - name: Publish backend Docker image
         run: |
           docker push "$ACR_SERVER/datadoc-backend:$IMAGE_TAG"
 
-      - name: Publish frontend image
+      - name: Publish frontend Docker image
         run: |
           docker push "$ACR_SERVER/datadoc-frontend:$IMAGE_TAG"
 
@@ -110,16 +104,41 @@ jobs:
       # ==========================================
       - name: Deploy Azure Container App
         run: |
+          MASTER_SHA=$(git ls-remote origin refs/heads/master | cut -f1)
+
+          if [ "$IMAGE_TAG" != "$MASTER_SHA" ]; then
+            echo "A newer commit is available. Deployment stopped."
+            exit 1
+          fi
+
           APP_ID=$(az containerapp show \
             --name "$APP_NAME" \
             --resource-group "$RESOURCE_GROUP" \
-            --query id -o tsv)
+            --query id \
+            -o tsv)
+
+          CONTAINERS=$(az containerapp show \
+            --name "$APP_NAME" \
+            --resource-group "$RESOURCE_GROUP" \
+            --query properties.template.containers \
+            -o json)
+
+          FRONTEND_INDEX=$(echo "$CONTAINERS" | jq -r \
+            'to_entries[] | select(.value.name == "frontend") | .key')
+
+          BACKEND_INDEX=$(echo "$CONTAINERS" | jq -r \
+            'to_entries[] | select(.value.name == "backend") | .key')
+
+          if [ -z "$FRONTEND_INDEX" ] || [ -z "$BACKEND_INDEX" ]; then
+            echo "Expected application containers were not found."
+            exit 1
+          fi
 
           az resource update \
             --ids "$APP_ID" \
             --set \
-              "properties.template.containers[0].image=$ACR_SERVER/datadoc-frontend:$IMAGE_TAG" \
-              "properties.template.containers[1].image=$ACR_SERVER/datadoc-backend:$IMAGE_TAG" \
+              "properties.template.containers[$FRONTEND_INDEX].image=$ACR_SERVER/datadoc-frontend:$IMAGE_TAG" \
+              "properties.template.containers[$BACKEND_INDEX].image=$ACR_SERVER/datadoc-backend:$IMAGE_TAG" \
             --output none
 
       # ==========================================
@@ -150,10 +169,24 @@ jobs:
               --query properties.latestReadyRevisionName \
               -o tsv)
 
+            IMAGES=$(az containerapp revision show \
+              --name "$APP_NAME" \
+              --resource-group "$RESOURCE_GROUP" \
+              --revision "$REVISION" \
+              --query properties.template.containers \
+              -o json)
+
             echo "Attempt $attempt: $HEALTH"
 
             if [ "$HEALTH" = "Healthy" ] &&
-               [ "$REVISION" = "$READY_REVISION" ]; then
+               [ "$REVISION" = "$READY_REVISION" ] &&
+               echo "$IMAGES" | jq -e \
+                 --arg frontend "$ACR_SERVER/datadoc-frontend:$IMAGE_TAG" \
+                 --arg backend "$ACR_SERVER/datadoc-backend:$IMAGE_TAG" \
+                 'any(.[]; .name == "frontend" and .image == $frontend)
+                  and any(.[]; .name == "backend" and .image == $backend)' \
+                 > /dev/null; then
+
               echo "Deployment successful."
               exit 0
             fi
@@ -164,6 +197,9 @@ jobs:
           echo "Deployment health verification failed."
           exit 1
 
+      # ==========================================
+      # DEPLOYMENT REPORT
+      # ==========================================
       - name: Display deployment status
         if: always()
         run: |
@@ -171,3 +207,23 @@ jobs:
             --name "$APP_NAME" \
             --resource-group "$RESOURCE_GROUP" \
             -o table
+
+      - name: Generate deployment summary
+        run: |
+          APP_URL=$(az containerapp show \
+            --name "$APP_NAME" \
+            --resource-group "$RESOURCE_GROUP" \
+            --query properties.configuration.ingress.fqdn \
+            -o tsv)
+
+          {
+            echo "## DataDoc Deployment"
+            echo ""
+            echo "| Property | Value |"
+            echo "|---|---|"
+            echo "| Status | Successful |"
+            echo "| Commit | $IMAGE_TAG |"
+            echo "| Container App | $APP_NAME |"
+            echo "| Registry | $ACR_SERVER |"
+            echo "| Website | https://$APP_URL |"
+          } >> "$GITHUB_STEP_SUMMARY"
