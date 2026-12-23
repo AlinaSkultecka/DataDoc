@@ -3,12 +3,27 @@ variable "location" {
   default = "swedencentral"
 }
 
+variable "container_apps_location" {
+  type        = string
+  default     = "northeurope"
+  description = "Azure region for Container Apps."
+}
+
 variable "sql_admin_password" {
   type      = string
   sensitive = true
+
   validation {
-    condition     = length(var.sql_admin_password) >= 16
-    error_message = "Use a unique SQL password of at least 16 characters, with upper/lowercase, numbers and symbols."
+    condition = (
+      length(var.sql_admin_password) >= 16 &&
+      length(var.sql_admin_password) <= 128 &&
+      can(regex("[A-Z]", var.sql_admin_password)) &&
+      can(regex("[a-z]", var.sql_admin_password)) &&
+      can(regex("[0-9]", var.sql_admin_password)) &&
+      can(regex("[^a-zA-Z0-9\\s]", var.sql_admin_password))
+    )
+
+    error_message = "Use 16-128 characters with uppercase, lowercase, numbers and special characters."
   }
 }
 
@@ -53,4 +68,15 @@ variable "sql_allowed_ips" {
     condition     = alltrue([for ip in var.sql_allowed_ips : can(cidrnetmask("${ip}/32")) && ip != "0.0.0.0"])
     error_message = "Supply individual IPv4 addresses; 0.0.0.0 is not allowed."
   }
+}
+
+variable "resource_group_name" {
+  type    = string
+  default = "AlinaSkultecka"
+}
+
+variable "allow_azure_services" {
+  type        = bool
+  default     = false
+  description = "Allow Azure services to access the SQL Server."
 }

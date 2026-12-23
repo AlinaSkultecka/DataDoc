@@ -1,5 +1,5 @@
 output "resource_group" {
-  value = azurerm_resource_group.datadoc.name
+  value = data.azurerm_resource_group.datadoc.name
 }
 output "registry_name" {
   value = azurerm_container_registry.datadoc.name
@@ -24,4 +24,16 @@ output "app_url" {
 }
 output "outbound_ips" {
   value = var.deploy_app ? azurerm_container_app.datadoc[0].outbound_ip_addresses : []
+}
+
+output "azure_client_id" {
+  value = azurerm_user_assigned_identity.github.client_id
+}
+
+output "azure_tenant_id" {
+  value = data.azurerm_client_config.current.tenant_id
+}
+
+output "azure_subscription_id" {
+  value = data.azurerm_client_config.current.subscription_id
 }

@@ -3,9 +3,6 @@
 *.tfstate.*
 *.tfplan
 *.tfvars
-*.tfvars.json
-!terraform.tfvars.example
+*.auto.tfvars.json
 crash.log
 crash.*.log
-.terraform.tfstate.lock.info
-# Commit .terraform.lock.hcl after init.

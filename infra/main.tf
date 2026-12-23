@@ -18,8 +18,6 @@ locals {
   }
 }
 
-resource "azurerm_resource_group" "datadoc" {
-  name     = "rg-datadoc-${local.suffix}"
-  location = var.location
-  tags     = local.tags
+data "azurerm_resource_group" "datadoc" {
+  name = var.resource_group_name
 }

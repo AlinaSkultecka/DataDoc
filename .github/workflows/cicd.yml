@@ -1,0 +1,123 @@
+
+name: DataDoc CI/CD
+
+on:
+  push:
+    branches:
+      - master
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: datadoc-production
+  cancel-in-progress: false
+
+jobs:
+  terraform-validation:
+    name: Validate Terraform
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: infra
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform Init
+        run: terraform init -backend=false
+
+      - name: Terraform Format
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Validate
+        run: terraform validate
+
+  build-and-deploy:
+    name: Build and Deploy DataDoc
+    needs: terraform-validation
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      ACR_NAME: ${{ vars.ACR_NAME }}
+      ACR_SERVER: ${{ vars.ACR_SERVER }}
+      APP_NAME: ${{ vars.CONTAINER_APP_NAME }}
+      RESOURCE_GROUP: ${{ vars.RESOURCE_GROUP }}
+      IMAGE_TAG: ${{ github.sha }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Authenticate using federated identity.
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Authenticate Docker with Azure Container Registry.
+      - name: Login to ACR
+        run: az acr login --name "$ACR_NAME"
+
+      # Build both application images.
+      - name: Build backend
+        run: |
+          docker build \
+            --platform linux/amd64 \
+            -f backend/Dockerfile \
+            -t "$ACR_SERVER/datadoc-backend:$IMAGE_TAG" \
+            .
+
+      - name: Build frontend
+        run: |
+          docker build \
+            --platform linux/amd64 \
+            -f frontend/Dockerfile.azure \
+            -t "$ACR_SERVER/datadoc-frontend:$IMAGE_TAG" \
+            frontend
+
+      # Publish both images.
+      - name: Push backend
+        run: |
+          docker push "$ACR_SERVER/datadoc-backend:$IMAGE_TAG"
+
+      - name: Push frontend
+        run: |
+          docker push "$ACR_SERVER/datadoc-frontend:$IMAGE_TAG"
+
+      # Update both containers in one deployment.
+      - name: Deploy to Azure Container Apps
+        run: |
+          APP_ID=$(az containerapp show \
+            --name "$APP_NAME" \
+            --resource-group "$RESOURCE_GROUP" \
+            --query id -o tsv)
+
+          az resource update \
+            --ids "$APP_ID" \
+            --set \
+              "properties.template.containers[0].image=$ACR_SERVER/datadoc-frontend:$IMAGE_TAG" \
+              "properties.template.containers[1].image=$ACR_SERVER/datadoc-backend:$IMAGE_TAG" \
+            --output none
+
+      # Display the deployed revision.
+      - name: Verify deployment
+        run: |
+          az containerapp revision list \
+            --name "$APP_NAME" \
+            --resource-group "$RESOURCE_GROUP" \
+            --output table
+
