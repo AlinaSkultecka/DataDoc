@@ -1,4 +1,3 @@
-
 # Managed identity used by GitHub Actions.
 resource "azurerm_user_assigned_identity" "github" {
   name                = "id-datadoc-github"
@@ -30,6 +29,14 @@ resource "azurerm_role_assignment" "github_app_contributor" {
   count = var.deploy_app ? 1 : 0
 
   scope                = azurerm_container_app.datadoc[0].id
+  role_definition_name = "Contributor"
+  principal_id         = azurerm_user_assigned_identity.github.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+# Allow GitHub Actions to use the Container Apps Environment.
+resource "azurerm_role_assignment" "github_environment_contributor" {
+  scope                = azurerm_container_app_environment.datadoc.id
   role_definition_name = "Contributor"
   principal_id         = azurerm_user_assigned_identity.github.principal_id
   principal_type       = "ServicePrincipal"

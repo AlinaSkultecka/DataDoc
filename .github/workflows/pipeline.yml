@@ -20,14 +20,14 @@ jobs:
   # CONTINUOUS INTEGRATION
   # ==========================================
   ci:
-    name: Continuous Integration
+    name: CI
     uses: ./.github/workflows/ci.yml
 
   # ==========================================
   # CONTINUOUS DEPLOYMENT
   # ==========================================
   cd:
-    name: Continuous Deployment
+    name: CD
 
     needs: ci
 
