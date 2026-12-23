@@ -41,3 +41,11 @@ resource "azurerm_role_assignment" "github_environment_contributor" {
   principal_id         = azurerm_user_assigned_identity.github.principal_id
   principal_type       = "ServicePrincipal"
 }
+
+# Allow GitHub Actions to assign the application's runtime identity.
+resource "azurerm_role_assignment" "github_identity_contributor" {
+  scope                = azurerm_user_assigned_identity.datadoc.id
+  role_definition_name = "Contributor"
+  principal_id         = azurerm_user_assigned_identity.github.principal_id
+  principal_type       = "ServicePrincipal"
+}
